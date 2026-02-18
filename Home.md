@@ -25,13 +25,13 @@ This project is based on the original Maze repository by **[Victoria Boyce](http
 | German | `dbmdz/german-gpt2` | `params_de.txt` |
 
 ## Fast Start
-After having downloaded/cloned the reop, do the following to make the software run: 
+After downloading or cloning the repo, do the following to run the software:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-Then to create distractors, see [[usage]] for more details:
+Then to create distractors, see [[Usage]] for more details:
 
 ```bash 
 python distract.py -i English_sample.txt -o output_en.csv -p params.txt -f delim 
