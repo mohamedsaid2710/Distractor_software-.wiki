@@ -36,7 +36,9 @@ Then to create distractors:
 '''bash 
 python distract.py -i English_sample.txt -o output_en.csv -p params.txt -f delim 
 '''
+
 Optional offline setup, only if you prefer to run locally:
+
 ```bash
 python download_model.py --all
 ```
