@@ -70,7 +70,7 @@ Detailed explanation of each criterion and all config keys: [[Config Reference]]
 Platform note:
 
 - All command examples use `python`; on Windows you can replace it with `py`.
--Note that delim is the default form, if you do not specify it, it would work fine
+- Note that delim is the default form, if you do not specify it, it would work fine
 
 English to semicolon-delimited output:
 
