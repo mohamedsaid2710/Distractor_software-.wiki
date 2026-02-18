@@ -16,7 +16,7 @@ This codebase has been adapted and differs from the original implementation.
 
 - English and German pipelines are both Transformer-based.
 - Outputs are available as `delim` tables or `ibex` Maze items.
-- Model files are downloaded locally and excluded from git.
+- Models run online by default (Hugging Face IDs). Local offline files are optional.
 
 ## Models
 
@@ -29,8 +29,13 @@ This codebase has been adapted and differs from the original implementation.
 
 ```bash
 pip install -r requirements.txt
-python download_model.py --all
 python distract.py -i English_sample.txt -o output_en.csv -p params.txt -f delim
+```
+
+Optional offline setup:
+
+```bash
+python download_model.py --all
 ```
 
 ## Documentation Map

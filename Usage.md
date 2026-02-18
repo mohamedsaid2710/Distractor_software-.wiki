@@ -12,7 +12,12 @@ Optional for German post-casing (recommended):
 python -m spacy download de_core_news_sm
 ```
 
-## 2. Download Models
+## 2. Model Loading Mode
+
+By default, both English and German run online using Hugging Face model IDs.
+You can run the generation commands directly after installing dependencies.
+
+## 3. Optional: Download Models for Offline Use
 
 ```bash
 python download_model.py --english
@@ -21,12 +26,14 @@ python download_model.py --german
 python download_model.py --all
 ```
 
-Local model locations:
+If you download locally, model directories are:
 
 - English: `models/openai-community-gpt2-medium`
 - German: `models/dbmdz-german-gpt2`
 
-## 3. Run Distractor Generation
+For offline mode, set `hf_model_name` in params files to local paths.
+
+## 4. Run Distractor Generation
 
 English to semicolon-delimited output:
 
@@ -46,7 +53,7 @@ English to Ibex format:
 python distract.py -i English_sample.txt -o output_ibex.txt -p params.txt -f ibex
 ```
 
-## 4. Input File Format
+## 5. Input File Format
 
 Accepted input is semicolon-delimited text with:
 
@@ -68,7 +75,7 @@ Notes:
 - If labels are omitted, token indices are auto-generated.
 - Label count must match tokenized word count.
 
-## 5. Output Formats
+## 6. Output Formats
 
 `delim` output columns:
 

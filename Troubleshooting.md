@@ -16,6 +16,12 @@ If you are offline, set `hf_model_name` in `params.txt` to a valid local path, f
 hf_model_name: "models/openai-community-gpt2-medium"
 ```
 
+For German offline mode, set in `params_de.txt`:
+
+```txt
+hf_model_name: "models/dbmdz-german-gpt2"
+```
+
 ## Noisy TensorFlow / cuDNN Warnings
 
 These warnings can appear from backend library imports and are usually non-fatal for this pipeline.

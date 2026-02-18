@@ -32,12 +32,17 @@ Main parameter files:
 
 - `model_loc`: `models.german_code.model`
 - `model_class`: `GermanScorer`
-- `hf_model_name`: `models/dbmdz-german-gpt2`
+- `hf_model_name`: `dbmdz/german-gpt2`
 - `dictionary_class`: `wordfreq_German_zipf_dict`
 - `threshold_name`: `get_thresholds`
 - `use_wordfreq`: `True`
 - `include_words`: `data/german_data/vocab.txt`
 - `match_surprisal`: `False`
+
+Offline option:
+
+- English local path: `models/openai-community-gpt2-medium`
+- German local path: `models/dbmdz-german-gpt2`
 
 ## Practical Tuning
 
