@@ -1,46 +1,57 @@
 # Troubleshooting
 
-## English Model Load Error
+## English Model Fails to Load
 
-If you see:
+Typical cause: model files are missing locally.
 
-`ERROR: Failed to load English model 'openai-community/gpt2-medium'...`
-
-Do:
-
-1. Download the model:
+Fix:
 
 ```bash
 python download_model.py --english
 ```
 
-2. If running offline, set in `config/params.txt`:
+If you are offline, set `hf_model_name` in `config/params.txt` to a valid local path, for example:
 
 ```txt
 hf_model_name: "models/openai-community-gpt2-medium"
 ```
 
-## GitHub Push Rejected for Large Files
+## Noisy TensorFlow / cuDNN Warnings
 
-Large model weights must not be committed.
+These warnings can appear from backend library imports and are usually non-fatal for this pipeline.
+The scoring path is PyTorch-based.
 
-- Keep `.gitignore` as-is.
-- Never commit `*.bin`, `*.safetensors`, large model blobs.
+## German Post-Casing Does Not Apply
 
-## Distractor Quality Too Noisy
+Install a German spaCy model:
 
-Tune:
+```bash
+python -m spacy download de_core_news_sm
+```
 
-- `min_delta`
-- `min_abs`
-- `num_to_test`
-- `exclude_words`
-- `include_words` (optional curated allow-list)
+Also ensure `apply_postcase` is enabled for your German run if desired.
 
-## Ibex Output Not Parsing
+## Push Rejected by GitHub (Large Files)
+
+Do not commit model weights or large blobs.
+Use `.gitignore` plus local model download via `download_model.py`.
+
+If a large file was already committed, remove it from tracking/history before pushing.
+
+## Distractor Quality Is Weak
+
+Tune parameters in your selected config file:
+
+- raise `min_delta`
+- raise `min_abs`
+- raise `num_to_test`
+- tighten `exclude_words`
+- provide a curated `include_words`
+
+## Ibex Output Does Not Parse
 
 Check:
 
-- You used `-f ibex`.
-- You pasted output lines inside the `items` array.
-- You kept trailing commas between item lines.
+- generation was run with `-f ibex`
+- lines were pasted inside `var items = [ ... ]`
+- commas between lines were preserved

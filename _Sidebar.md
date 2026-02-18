@@ -1,6 +1,5 @@
 - [[Home]]
 - [[Usage]]
-- [[Ibex Integration]]
 - [[Config Reference]]
+- [[Ibex Integration]]
 - [[Troubleshooting]]
- 

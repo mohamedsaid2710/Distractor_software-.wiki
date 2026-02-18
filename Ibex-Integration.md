@@ -1,6 +1,6 @@
 # Ibex Integration
 
-Yes, this project supports Ibex directly.
+This repository supports Ibex Maze output directly.
 
 ## Generate Ibex Items
 
@@ -10,30 +10,30 @@ python distract.py -i examples/input.txt -o output_ibex.txt -p config/params.txt
 
 ## Output Shape
 
-Each generated line is:
+Each line is emitted as:
 
 ```text
-[["tag", 'id'], "Maze", {s:"<sentence>", a:"<distractor sentence>"}],
+[["tag", id], "Maze", {s:"<sentence>", a:"<distractor sequence>"}],
 ```
 
 Field meanings:
 
-- `tag`: condition from input column 1
-- `id`: item id from input column 2
-- `s`: source sentence
-- `a`: distractor sentence
+- `tag`: condition label from input column 1.
+- `id`: item number from input column 2.
+- `s`: source sentence.
+- `a`: distractor sequence for Maze.
 
-## Paste Into Ibex
+## Use in an Ibex Script
 
 ```javascript
 var items = [
-  // paste generated lines from output_ibex.txt
+  // paste generated lines here
 ];
 ```
 
-## Operational Notes
+## Validation Checklist
 
-- Lines are comma-terminated by design.
-- Double quotes in sentence text are escaped.
-- UTF-8 text is preserved.
-- `x-x-x` is used as placeholder at distractor position 0.
+- Use `-f ibex` in `distract.py`.
+- Keep each generated line comma-terminated.
+- Paste lines inside the `items` array.
+- Keep file encoding as UTF-8.

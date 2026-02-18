@@ -1,40 +1,33 @@
 # Distractor Software Wiki
 
-Distractor Software generates Maze-style distractor stimuli from sentence inputs.
+Distractor Software generates Maze-style distractor stimuli for psycholinguistic experiments.
 
-## Main Features
+This wiki contains the full operational documentation. The main repository README stays concise.
 
-- English pipeline (default): `openai-community/gpt2-medium`
-- German pipeline: `dbmdz/german-gpt2`
-- Output formats:
-  - `delim` (semicolon-delimited table)
-  - `ibex` (Ibex Maze item lines)
+## At a Glance
 
-## Quick Start
+- English and German pipelines are both Transformer-based.
+- Outputs are available as `delim` tables or `ibex` Maze items.
+- Model files are downloaded locally and excluded from git.
 
-Install dependencies:
+## Models
+
+| Language | Model | Default param file |
+|---|---|---|
+| English | `openai-community/gpt2-medium` | `config/params.txt` |
+| German | `dbmdz/german-gpt2` | `config/params_de.txt` |
+
+## Fast Start
 
 ```bash
 pip install -r requirements.txt
-```
-
-Download model files:
-
-```bash
-python download_model.py --english
-python download_model.py --german
-```
-
-Generate distractors:
-
-```bash
+python download_model.py --all
 python distract.py -i examples/input.txt -o output_en.csv -p config/params.txt -f delim
-python distract.py -i examples/input.txt -o output_ibex.txt -p config/params.txt -f ibex
 ```
 
-## Documentation Pages
+## Documentation Map
 
 - [[Usage]]
-- [[Ibex Integration]]
 - [[Config Reference]]
+- [[Ibex Integration]]
 - [[Troubleshooting]]

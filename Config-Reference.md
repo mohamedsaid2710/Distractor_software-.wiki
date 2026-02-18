@@ -7,28 +7,48 @@ Main parameter files:
 
 ## Core Parameters
 
-- `min_delta`: minimum surprisal increase target
-- `min_abs`: minimum absolute surprisal target
-- `num_to_test`: number of candidate distractors to evaluate
-- `dictionary_loc`, `dictionary_class`: candidate dictionary source
-- `threshold_loc`, `threshold_name`: thresholding function
-- `model_loc`, `model_class`: model adapter module/class
-- `hf_model_name`: HF repo id or local model directory
-- `exclude_words`: blacklist file
-- `include_words`: optional allow-list file
-- `max_repeat`: max distractor repeats per set
-- `apply_postcase`: enable/disable post-case processing
+- `min_delta`: minimum surprisal increase target.
+- `min_abs`: minimum absolute surprisal target.
+- `num_to_test`: number of candidate distractors evaluated.
+- `dictionary_loc`, `dictionary_class`: candidate dictionary module/class.
+- `threshold_loc`, `threshold_name`: threshold function module/name.
+- `model_loc`, `model_class`: model adapter module/class.
+- `hf_model_name`: Hugging Face model ID or local model path.
+- `exclude_words`: blacklist file path.
+- `include_words`: optional allow-list path.
+- `max_repeat`: max distractor reuse count.
+- `apply_postcase`: run language-specific post-casing pass after writing output.
 
-## Defaults in This Repo
+## English Defaults (`config/params.txt`)
 
-English defaults (`config/params.txt`):
+- `model_loc`: `models.english_code.model`
+- `model_class`: `EnglishScorer`
+- `hf_model_name`: `openai-community/gpt2-medium`
+- `dictionary_class`: `wordfreq_English_dict`
+- `threshold_name`: `get_thresholds_en`
+- `apply_postcase`: `False`
 
-- model: `EnglishScorer`
-- model id: `openai-community/gpt2-medium`
-- threshold: `get_thresholds_en`
+## German Defaults (`config/params_de.txt`)
 
-German defaults (`config/params_de.txt`):
+- `model_loc`: `models.german_code.model`
+- `model_class`: `GermanScorer`
+- `hf_model_name`: `models/dbmdz-german-gpt2`
+- `dictionary_class`: `wordfreq_German_zipf_dict`
+- `threshold_name`: `get_thresholds`
+- `use_wordfreq`: `True`
+- `include_words`: `data/german_data/vocab.txt`
+- `match_surprisal`: `False`
 
-- model: `GermanScorer`
-- model path: `models/dbmdz-german-gpt2`
-- threshold: `get_thresholds`
+## Practical Tuning
+
+For stricter distractors:
+
+- increase `min_delta`
+- increase `min_abs`
+- increase `num_to_test`
+
+For cleaner lexical control:
+
+- expand `exclude_words`
+- provide curated `include_words`
+- keep `max_repeat` low (for example `1`)
