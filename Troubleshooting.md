@@ -61,3 +61,7 @@ Check:
 - generation was run with `-f ibex`
 - lines were pasted inside `var items = [ ... ]`
 - commas between lines were preserved
+
+## Contact 
+
+Please feel free to reach out if you face any issue, I will be happy to help and address it in the repo. 
