@@ -31,19 +31,19 @@ Local model locations:
 English to semicolon-delimited output:
 
 ```bash
-python distract.py -i examples/input.txt -o output_en.csv -p config/params.txt -f delim
+python distract.py -i English_sample.txt -o output_en.csv -p params.txt -f delim
 ```
 
 German to semicolon-delimited output:
 
 ```bash
-python distract.py -i examples/sample.csv -o output_de.csv -p config/params_de.txt -f delim
+python distract.py -i german_sample.txt -o output_de.csv -p params_de.txt -f delim
 ```
 
 English to Ibex format:
 
 ```bash
-python distract.py -i examples/input.txt -o output_ibex.txt -p config/params.txt -f ibex
+python distract.py -i English_sample.txt -o output_ibex.txt -p params.txt -f ibex
 ```
 
 ## 4. Input File Format

@@ -5,7 +5,7 @@ This repository supports Ibex Maze output directly.
 ## Generate Ibex Items
 
 ```bash
-python distract.py -i examples/input.txt -o output_ibex.txt -p config/params.txt -f ibex
+python distract.py -i English_sample.txt -o output_ibex.txt -p params.txt -f ibex
 ```
 
 ## Output Shape

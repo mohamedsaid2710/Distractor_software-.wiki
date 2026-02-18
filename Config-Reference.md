@@ -2,8 +2,8 @@
 
 Main parameter files:
 
-- English: `config/params.txt`
-- German: `config/params_de.txt`
+- English: `params.txt`
+- German: `params_de.txt`
 
 ## Core Parameters
 
@@ -19,7 +19,7 @@ Main parameter files:
 - `max_repeat`: max distractor reuse count.
 - `apply_postcase`: run language-specific post-casing pass after writing output.
 
-## English Defaults (`config/params.txt`)
+## English Defaults (`params.txt`)
 
 - `model_loc`: `models.english_code.model`
 - `model_class`: `EnglishScorer`
@@ -28,7 +28,7 @@ Main parameter files:
 - `threshold_name`: `get_thresholds_en`
 - `apply_postcase`: `False`
 
-## German Defaults (`config/params_de.txt`)
+## German Defaults (`params_de.txt`)
 
 - `model_loc`: `models.german_code.model`
 - `model_class`: `GermanScorer`

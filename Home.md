@@ -22,15 +22,15 @@ This codebase has been adapted and differs from the original implementation.
 
 | Language | Model | Default param file |
 |---|---|---|
-| English | `openai-community/gpt2-medium` | `config/params.txt` |
-| German | `dbmdz/german-gpt2` | `config/params_de.txt` |
+| English | `openai-community/gpt2-medium` | `params.txt` |
+| German | `dbmdz/german-gpt2` | `params_de.txt` |
 
 ## Fast Start
 
 ```bash
 pip install -r requirements.txt
 python download_model.py --all
-python distract.py -i examples/input.txt -o output_en.csv -p config/params.txt -f delim
+python distract.py -i English_sample.txt -o output_en.csv -p params.txt -f delim
 ```
 
 ## Documentation Map

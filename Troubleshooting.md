@@ -10,7 +10,7 @@ Fix:
 python download_model.py --english
 ```
 
-If you are offline, set `hf_model_name` in `config/params.txt` to a valid local path, for example:
+If you are offline, set `hf_model_name` in `params.txt` to a valid local path, for example:
 
 ```txt
 hf_model_name: "models/openai-community-gpt2-medium"
