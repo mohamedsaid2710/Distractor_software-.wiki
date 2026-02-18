@@ -31,7 +31,7 @@ If you download locally, model directories are:
 - English: `models/openai-community-gpt2-medium`
 - German: `models/dbmdz-german-gpt2`
 
-For offline mode, set `hf_model_name` in params files to local paths.
+For offline mode, set `hf_model_name` in `params.txt` and/or `paramas_de.txt` files to local paths.
 
 ## 4. Run Distractor Generation
 
