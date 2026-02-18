@@ -1,5 +1,3 @@
-# Troubleshooting
-
 ## `python` Command Not Found on Windows
 
 Use the Python launcher command instead:
@@ -45,13 +43,6 @@ python -m spacy download de_core_news_sm
 ```
 
 Also ensure `apply_postcase` is enabled for your German run if desired.
-
-## Push Rejected by GitHub (Large Files)
-
-Do not commit model weights or large blobs.
-Use `.gitignore` plus local model download via `download_model.py`.
-
-If a large file was already committed, remove it from tracking/history before pushing.
 
 ## Distractor Quality Is Weak
 
