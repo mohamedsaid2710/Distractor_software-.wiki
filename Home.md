@@ -1,19 +1,18 @@
 # Distractor Software Wiki
 
-Distractor Software generates Maze-style distractor stimuli for psycholinguistic experiments.
+Distractor Software generates distractors for the maze task for psycholinguistic experiments.
 
 ## Attribution
 
-This project is based on the original Maze repository by Victoria Boyce:
+This project is based on the original Maze repository by **[Victoria Boyce](https://github.com/vboyce/Maze)**
 
-- https://github.com/vboyce/Maze
 
-This codebase has been adapted and differs from the original implementation.
+- This codebase has been adapted and differs from the original implementation.
 
 ## At a Glance
 
-- English and German pipelines are both Transformer-based.
-- Outputs are available as `delim` tables or `ibex` Maze items.
+- English and German pipelines are both **Transformer-based**.
+- Outputs are available as *delim* tables or *ibex* ready-to-use format.
 - Models run online by default (Hugging Face IDs). Local offline files are optional.
 - All run criteria are configurable through `params.txt` / `params_de.txt` (see [[Config Reference]]).
 - Documentation includes Linux, macOS, and Windows command examples.
