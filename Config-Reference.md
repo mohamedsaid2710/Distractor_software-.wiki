@@ -1,6 +1,5 @@
-# Config Reference
 
-You can and should edit parameters for your experiment.
+You can and should edit parameters for your experiment. This can be tricky and time-consuming, but it is needed to ensure best quality distractors
 
 Main parameter files:
 

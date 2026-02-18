@@ -71,7 +71,7 @@ Platform note:
 
 - All command examples use `python`; on Windows you can replace it with `py`.
 - Note that delim is the default form, if you do not specify it, it would work fine
-- it can also work with CSV files, just keep the format consistent
+- It can also work with CSV files, just keep the format consistent
 
 English to semicolon-delimited output:
 
