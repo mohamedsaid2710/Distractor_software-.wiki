@@ -16,6 +16,7 @@ This codebase has been adapted and differs from the original implementation.
 - Outputs are available as `delim` tables or `ibex` Maze items.
 - Models run online by default (Hugging Face IDs). Local offline files are optional.
 - All run criteria are configurable through `params.txt` / `params_de.txt` (see [[Config Reference]]).
+- Documentation includes Linux, macOS, and Windows command examples.
 
 ## Models
 
@@ -27,7 +28,7 @@ This codebase has been adapted and differs from the original implementation.
 ## Fast Start
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python distract.py -i English_sample.txt -o output_en.csv -p params.txt -f delim
 ```
 

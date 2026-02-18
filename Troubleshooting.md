@@ -1,5 +1,14 @@
 # Troubleshooting
 
+## `python` Command Not Found on Windows
+
+Use the Python launcher command instead:
+
+```powershell
+py --version
+py distract.py -i English_sample.txt -o output_en.csv -p params.txt -f delim
+```
+
 ## English Model Fails to Load
 
 Typical cause: model files are missing locally.

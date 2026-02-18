@@ -2,14 +2,28 @@
 
 ## 1. Install Dependencies
 
+Linux/macOS:
+
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+```
+
+Windows (PowerShell/CMD):
+
+```powershell
+py -m pip install -r requirements.txt
 ```
 
 Optional for German post-casing (recommended):
 
 ```bash
 python -m spacy download de_core_news_sm
+```
+
+Windows (PowerShell/CMD):
+
+```powershell
+py -m spacy download de_core_news_sm
 ```
 
 ## 2. Model Loading Mode
@@ -43,12 +57,20 @@ Recommended workflow:
 2. Create experiment-specific copies (for example `params_en_exp1.txt`).
 3. Run with `-p` pointing to your custom file.
 
-Example:
+Example (Linux/macOS):
 
 ```bash
 cp params.txt params_en_exp1.txt
 # edit params_en_exp1.txt
 python distract.py -i English_sample.txt -o output_en.csv -p params_en_exp1.txt -f delim
+```
+
+Example (Windows PowerShell):
+
+```powershell
+Copy-Item params.txt params_en_exp1.txt
+# edit params_en_exp1.txt
+py distract.py -i English_sample.txt -o output_en.csv -p params_en_exp1.txt -f delim
 ```
 
 Most important quality criteria:
@@ -58,6 +80,10 @@ Most important quality criteria:
 - `num_to_test`
 
 Detailed explanation of each criterion and all config keys: [[Config Reference]]
+
+Platform note:
+
+- All command examples use `python`; on Windows you can replace it with `py`.
 
 English to semicolon-delimited output:
 
