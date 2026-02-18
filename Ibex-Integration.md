@@ -1,4 +1,3 @@
-# Ibex Integration
 
 This repository supports Ibex Maze output directly.
 
