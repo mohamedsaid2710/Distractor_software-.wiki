@@ -35,17 +35,3 @@ This page explains what each Python file in the repository does and whether it i
 | `fix_output_casing.py` | Standalone post-processor for German noun/proper-noun casing. | Optional |
 | `ibexify.py` | Converts existing `delim` output files to Ibex format. | Optional |
 
-## Cleanup Applied
-
-- Removed `set_up.py`.
-- Reason: legacy setup path superseded by `download_model.py`; not used by current docs or pipeline.
-
-- Removed tracked `output.txt`.
-- Reason: generated output artifact; should not be versioned.
-
-- Updated `.gitignore` to ignore generated text outputs (`output*.txt`, `test_output*.txt`).
-
-## Maintenance Rule of Thumb
-
-Keep files that are directly imported by `distract.py -> main.py` pipeline or by active model modules.
-Remove files only when they are both unreferenced and replaced by a documented workflow.
