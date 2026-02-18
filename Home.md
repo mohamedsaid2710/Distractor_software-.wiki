@@ -2,8 +2,6 @@
 
 Distractor Software generates Maze-style distractor stimuli for psycholinguistic experiments.
 
-This wiki contains the full operational documentation. The main repository README stays concise.
-
 ## Attribution
 
 This project is based on the original Maze repository by Victoria Boyce:
