@@ -31,7 +31,7 @@ After having downloaded/cloned the reop, do the following to make the software r
 python -m pip install -r requirements.txt
 ```
 
-Then to create distractors, see [usage] for more details:
+Then to create distractors, see [[usage]] for more details:
 
 ```bash 
 python distract.py -i English_sample.txt -o output_en.csv -p params.txt -f delim 
