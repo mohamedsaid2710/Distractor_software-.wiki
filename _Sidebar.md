@@ -3,3 +3,4 @@
 - [[Config Reference]]
 - [[Ibex Integration]]
 - [[Troubleshooting]]
+- [[Code Map]]
