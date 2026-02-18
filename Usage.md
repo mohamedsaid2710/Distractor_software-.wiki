@@ -1,5 +1,3 @@
-# Usage
-
 ## 1. Install Dependencies
 
 Linux/macOS:
@@ -14,17 +12,6 @@ Windows (PowerShell/CMD):
 py -m pip install -r requirements.txt
 ```
 
-Optional for German post-casing (recommended):
-
-```bash
-python -m spacy download de_core_news_sm
-```
-
-Windows (PowerShell/CMD):
-
-```powershell
-py -m spacy download de_core_news_sm
-```
 
 ## 2. Model Loading Mode
 
