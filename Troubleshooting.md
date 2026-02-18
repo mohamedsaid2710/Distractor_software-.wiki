@@ -64,4 +64,4 @@ Check:
 
 ## Contact 
 
-Please feel free to reach out if you face any issue, I will be happy to help and address it in the repo. 
+If you run into any issues, please open an issue in this repository. I’ll be happy to help and improve the project based on your feedback. 

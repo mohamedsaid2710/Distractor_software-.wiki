@@ -1,5 +1,3 @@
-# Code Map
-
 This page explains what each Python file in the repository does and whether it is core, optional, or removable.
 
 ## Core Pipeline Files
