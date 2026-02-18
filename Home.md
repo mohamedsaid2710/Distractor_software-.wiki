@@ -4,4 +4,4 @@ Welcome to the Distractor_software- wiki!
 
 2- I delted the French RNN model, not needed for now. 
 
-3- Add \texttt{germangpt2} 
+3- Add '''bash germangpt2 '''
