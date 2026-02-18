@@ -17,6 +17,7 @@ This codebase has been adapted and differs from the original implementation.
 - English and German pipelines are both Transformer-based.
 - Outputs are available as `delim` tables or `ibex` Maze items.
 - Models run online by default (Hugging Face IDs). Local offline files are optional.
+- All run criteria are configurable through `params.txt` / `params_de.txt` (see [[Config Reference]]).
 
 ## Models
 

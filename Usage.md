@@ -35,6 +35,30 @@ For offline mode, set `hf_model_name` in params files to local paths.
 
 ## 4. Run Distractor Generation
 
+You can change behavior by editing params files.
+
+Recommended workflow:
+
+1. Keep baseline files unchanged: `params.txt`, `params_de.txt`.
+2. Create experiment-specific copies (for example `params_en_exp1.txt`).
+3. Run with `-p` pointing to your custom file.
+
+Example:
+
+```bash
+cp params.txt params_en_exp1.txt
+# edit params_en_exp1.txt
+python distract.py -i English_sample.txt -o output_en.csv -p params_en_exp1.txt -f delim
+```
+
+Most important quality criteria:
+
+- `min_delta`
+- `min_abs`
+- `num_to_test`
+
+Detailed explanation of each criterion and all config keys: [[Config Reference]]
+
 English to semicolon-delimited output:
 
 ```bash
@@ -51,6 +75,12 @@ English to Ibex format:
 
 ```bash
 python distract.py -i English_sample.txt -o output_ibex.txt -p params.txt -f ibex
+```
+
+German to Ibex format
+
+```bash
+python distract.py -i german_sample.txt -o output_de.csv -p params_de.txt -f ibex
 ```
 
 ## 5. Input File Format
