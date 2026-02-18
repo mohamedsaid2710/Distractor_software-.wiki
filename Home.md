@@ -4,6 +4,14 @@ Distractor Software generates Maze-style distractor stimuli for psycholinguistic
 
 This wiki contains the full operational documentation. The main repository README stays concise.
 
+## Attribution
+
+This project is based on the original Maze repository by Victoria Boyce:
+
+- https://github.com/vboyce/Maze
+
+This codebase has been adapted and differs from the original implementation.
+
 ## At a Glance
 
 - English and German pipelines are both Transformer-based.
