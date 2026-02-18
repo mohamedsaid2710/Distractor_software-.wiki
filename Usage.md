@@ -13,17 +13,16 @@ py -m pip install -r requirements.txt
 ```
 
 
-## 2. Model Loading Mode
+## 2. Model Loading Mode, offline optional
 
 By default, both English and German run online using Hugging Face model IDs.
 You can run the generation commands directly after installing dependencies.
-
-## 3. Optional: Download Models for Offline Use
+*However*, if you prefer a local version, just run: 
 
 ```bash
 python download_model.py --english
 python download_model.py --german
-# or
+# or 
 python download_model.py --all
 ```
 
