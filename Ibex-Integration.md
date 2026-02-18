@@ -1,10 +1,21 @@
-
-This repository supports Ibex Maze output directly.
+This repository supports ready-to-use Ibex files.
 
 ## Generate Ibex Items
 
 ```bash
 python distract.py -i English_sample.txt -o output_ibex.txt -p params.txt -f ibex
+```
+
+Or convert an existing `delim` output file with `ibexify.py`:
+
+```bash
+python ibexify.py -i output_en.csv -o output_ibex.txt
+```
+
+Windows (PowerShell/CMD):
+
+```powershell
+py ibexify.py -i output_en.csv -o output_ibex.txt
 ```
 
 ## Output Shape
