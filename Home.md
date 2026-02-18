@@ -1,7 +1,13 @@
-Welcome to the Distractor_software- wiki!
+# Welcome to the Distractor_software- wiki!
 
-1- Shifting from RNNs to Transoferms. 
+This wiki tracks the changes done to this project: 
 
-2- I delted the French RNN model, not needed for now. 
+1- Using Boyce et al software, https://github.com/vboyce/Maze.git  
 
-3- Add '''bash germangpt2 '''
+2- Shifting from RNNs to transformers. 
+
+3- I deleted the French model, not needed for now. 
+
+4- Integrated germangpt2 
+
+5- Using English gpt2 now. 
