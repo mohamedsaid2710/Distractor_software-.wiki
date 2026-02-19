@@ -15,6 +15,7 @@ This project is based on the original Maze repository by **[Victoria Boyce](http
 - Outputs are available as *delim* tables or *ibex* ready-to-use format.
 - Models run online by default (Hugging Face IDs). Local offline files are optional.
 - All run criteria are configurable through `params.txt` / `params_de.txt` (see [[Config Reference]]).
+- Output quality can be validated with `scripts/assess_de_output.py` (see [[Usage]]).
 - Documentation includes Linux, macOS, and Windows command examples.
 
 ## Models

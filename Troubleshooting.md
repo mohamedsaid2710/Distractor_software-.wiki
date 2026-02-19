@@ -54,6 +54,26 @@ Tune parameters in your selected config file:
 - tighten `exclude_words`
 - provide a curated `include_words`
 
+## `Could not find enough distractors` Warning
+
+This warning means the candidate pool for that position is smaller than `num_to_test`, even after widening frequency bins.
+
+Common causes:
+
+- `num_to_test` is too high for the filtered vocabulary.
+- vocabulary filters are strict (`min_zipf`, `lowercase_only`, `min_word_len`).
+- many words are excluded (`exclude_words`) or blocked by repeat limits (`max_repeat`).
+
+What to change first:
+
+- reduce `num_to_test`
+- slightly lower `min_zipf`
+- increase `max_repeat` if repetition constraints are too tight
+
+This warning does not stop generation; the system continues with whatever candidates it found.
+
+Use `scripts/assess_de_output.py` to verify whether final output quality is still acceptable.
+
 ## Ibex Output Does Not Parse
 
 Check:

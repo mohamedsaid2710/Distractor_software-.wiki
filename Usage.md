@@ -12,90 +12,82 @@ Windows (PowerShell/CMD):
 py -m pip install -r requirements.txt
 ```
 
+## 2. Optional Offline Model Download
 
-## 2. Model Loading Mode, offline optional
-
-By default, both English and German run online using Hugging Face model IDs.
-You can run the generation commands directly after installing dependencies.
-*However*, if you prefer a local version, just run: 
+By default, models load online from Hugging Face.
+If you prefer local/offline model files:
 
 ```bash
 python download_model.py --english
 python download_model.py --german
-# or 
+# or
 python download_model.py --all
 ```
 
-If you download locally, model directories are:
+Local model directories:
 
 - English: `models/openai-community-gpt2-medium`
 - German: `models/dbmdz-german-gpt2`
 
-For offline mode, set `hf_model_name` in `params.txt` and/or `params_de.txt` files to local paths.
+For offline use, set `hf_model_name` in your params file to the local path.
 
-## 4. Run Distractor Generation
-
-You can change behavior by editing params files.
+## 3. Run Distractor Generation
 
 Recommended workflow:
 
-1. Keep baseline files unchanged: `params.txt`, `params_de.txt`.
-2. Create experiment-specific copies (for example `params_en_exp1.txt`).
-3. Run with `-p` pointing to your custom file.
+1. Copy the params file for your experiment.
+2. Edit your copy.
+3. Run generation with `-p` pointing to that file.
 
-Example (Linux/macOS):
+Linux/macOS example:
 
 ```bash
-cp params.txt params_en_exp1.txt
-# edit params_en_exp1.txt
-python distract.py -i English_sample.txt -o output_en.csv -p params_en_exp1.txt -f delim
+cp params_de.txt params_de_exp1.txt
+# edit params_de_exp1.txt
+python distract.py -i german_sample.txt -o german_ready.csv -p params_de_exp1.txt -f delim
 ```
 
-Example (Windows PowerShell):
+Windows example:
 
 ```powershell
-Copy-Item params.txt params_en_exp1.txt
-# edit params_en_exp1.txt
-py distract.py -i English_sample.txt -o output_en.csv -p params_en_exp1.txt -f delim
+Copy-Item params_de.txt params_de_exp1.txt
+# edit params_de_exp1.txt
+py distract.py -i german_sample.txt -o german_ready.csv -p params_de_exp1.txt -f delim
 ```
 
-Most important quality criteria:
+Formats:
 
-- `min_delta`
-- `min_abs`
-- `num_to_test`
+- `-f delim` (default): table output
+- `-f ibex`: PCIbex-style output
 
-Detailed explanation of each criterion and all config keys: [[Config Reference]]
+More on config behavior: [[Config Reference]]
 
-Platform note:
+## 4. Assess Output Quality (New)
 
-- All command examples use `python`; on Windows you can replace it with `py`.
-- Note that delim is the default form, if you do not specify it, it would work fine
-- It can also work with CSV files, just keep the format consistent
-
-English to semicolon-delimited output:
+Use the checker script after generation:
 
 ```bash
-python distract.py -i English_sample.txt -o output_en.txt -p params.txt -f delim
+python scripts/assess_de_output.py --input german_sample.txt --output german_ready.csv --params params_de.txt --min-delta 0 --strict
 ```
 
-German to semicolon-delimited output:
+What it does:
 
-```bash
-python distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f delim
-```
+- It does not generate distractors.
+- It compares source input and generated output position-by-position.
+- It checks:
+  - first token is `x-x-x`
+  - no later token is `x-x-x`
+  - distractors are word-like
+  - `delta = surprisal(distractor) - surprisal(target) > min-delta`
 
-English to Ibex format:
+Key outputs:
 
-```bash
-python distract.py -i English_sample.txt -o output_ibex.txt -p params.txt -f ibex
-```
+- `placeholder_errors`
+- `nonword_errors`
+- `plausible_or_bad_delta_errors`
+- `plausible_error_rate_pct`
 
-German to Ibex format
-
-```bash
-python distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f ibex
-```
+`--strict` makes the command fail (non-zero exit code) if any errors are found.
 
 ## 5. Input File Format
 
