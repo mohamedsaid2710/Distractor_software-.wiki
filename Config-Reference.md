@@ -1,6 +1,6 @@
 # Config Reference
 
-Parameter files are experiment-specific. The same keys can behave differently depending on selection mode.
+This page documents what each params key does in the current code.
 
 Default files:
 
@@ -9,17 +9,18 @@ Default files:
 
 Format:
 
-- one `key: value` pair per line
+- one `key: value` per line
+- booleans can be `True` / `False`
 
-Required parser-level keys:
+Required keys (parser-level):
 
 - `min_delta`
 - `min_abs`
 - `num_to_test`
 
-## 1. Selection Modes (Most Important)
+## 1. Selection Modes (Core Behavior)
 
-`force_max_surprisal` controls how candidates are chosen and which parameters drive quality.
+`force_max_surprisal` controls candidate selection logic.
 
 ### Mode A: Threshold-First
 
@@ -27,23 +28,23 @@ Required parser-level keys:
 
 Behavior:
 
-- candidates are tested in sequence
-- first candidate that satisfies threshold is selected
-- if none satisfies, a fallback candidate is used
+- candidates are checked in sequence
+- first candidate that passes threshold is selected
+- if no candidate passes, fallback chooses the best available candidate
 
-Primary quality keys:
+Threshold target:
+
+- if `absolute_threshold_only: False`: `target = max(min_abs, target_surprisal + min_delta)`
+- if `absolute_threshold_only: True`: `target = min_abs`
+
+Main drivers in this mode:
 
 - `min_abs`
 - `min_delta`
 - `absolute_threshold_only`
 - `num_to_test`
-- `match_surprisal`
 - `max_repeat`
-
-Threshold equations:
-
-- default: `target_threshold = max(min_abs, target_surprisal + min_delta)`
-- if `absolute_threshold_only: True`: `target_threshold = min_abs`
+- `match_surprisal`
 
 ### Mode B: Max-Implausibility
 
@@ -52,72 +53,83 @@ Threshold equations:
 Behavior:
 
 - tested candidates are ranked by implausibility in context
-- highest-ranked tested candidate is selected
+- best-ranked candidate is selected
 
-Primary quality keys:
+Main drivers in this mode:
 
 - `num_to_test` (most important)
+- lexical filters (`min_zipf`, `lowercase_only`, `min_word_len`, `exclude_words`, `exclude_propn_candidates`)
 - `max_repeat`
-- lexical filters: `min_zipf`, `lowercase_only`, `min_word_len`, `exclude_words`
 
-Keys that are mostly not decision-driving in this mode:
+Less decision-driving in this mode:
 
 - `min_abs`
 - `min_delta`
 - `absolute_threshold_only`
 - `match_surprisal`
 
-## 2. Lexical Quality Controls
+## 2. Placeholder and Length Policy
 
-| Parameter | Purpose | Notes |
+| Parameter | Meaning | Default if omitted |
 |---|---|---|
-| `min_zipf` | Minimum frequency floor | Higher value removes rare words but shrinks the pool |
-| `lowercase_only` | Restrict candidate forms to lowercase | Reduces proper-name and casing artifacts |
-| `min_word_len` | Minimum candidate length | Helps avoid short non-word-like tokens |
-| `exclude_words` | Manual denylist file | Preferred for experiment-specific removals |
-| `exclude_propn_candidates` | Optional POS proper-noun filter | Requires German spaCy model |
-| `include_words` | Optional whitelist path | Used by English dictionary; not enforced by current German Zipf path |
+| `first_token_placeholder` | If `True`, position `[0]` is an x-placeholder token; if `False`, position `[0]` is a real distractor word. | `True` |
+| `enforce_length_match` | Enforces distractor length matching target length during selection. | `True` |
 
-## 3. Candidate Pool and Reuse
+When `first_token_placeholder: True`, the first token is length-matched placeholder form (`x`, `x-x`, `x-x-x`, ...), not always fixed `x-x-x`.
 
-| Parameter | Purpose | Practical effect |
-|---|---|---|
-| `num_to_test` | Number of candidates scored per token position | Higher quality potential, higher runtime |
-| `max_repeat` | Max allowed reuse of a distractor | Lower values reduce repetition but may force weaker choices |
+## 3. Lexical Quality Controls
 
-If you repeatedly see `Could not find enough distractors`, the candidate pool is too tight for current settings. Reduce `num_to_test` or relax lexical filters.
-
-## 4. Pipeline Wiring Keys
-
-| Parameter | Purpose |
+| Parameter | Meaning |
 |---|---|
-| `dictionary_loc`, `dictionary_class` | Distractor dictionary backend |
-| `threshold_loc`, `threshold_name` | Length/frequency threshold function |
-| `model_loc`, `model_class` | Language model adapter |
-| `hf_model_name` | Hugging Face model ID (online) or local path (offline) |
-| `apply_postcase` | Post-casing pass on output tokens (`True` / `False` / unset auto) |
+| `min_zipf` | Minimum frequency floor (higher value removes rarer words). |
+| `lowercase_only` | Restrict dictionary candidates to lowercase forms where supported. |
+| `min_word_len` | Minimum candidate word length kept in dictionary filtering. |
+| `exclude_words` | Path to denylist file (one token per line). |
+| `include_words` | Optional path used as an extra exact-length fallback pool during selection; in English dictionary mode it also acts as a whitelist. |
+| `exclude_propn_candidates` | Optional POS-based proper-noun filtering during candidate selection (requires German spaCy model). |
+
+## 4. Pool Size and Reuse
+
+| Parameter | Meaning |
+|---|---|
+| `num_to_test` | Number of candidate distractors evaluated per position. |
+| `max_repeat` | Maximum reuse count for the same distractor across items (`0` means no repeat limit). |
+
+If you frequently see `Could not find enough distractors`, pool constraints are too tight for the requested `num_to_test`.
+
+## 5. Model and Pipeline Wiring
+
+| Parameter | Meaning |
+|---|---|
+| `dictionary_loc`, `dictionary_class` | Module/class used to build distractor dictionary. |
+| `threshold_loc`, `threshold_name` | Module/function returning length/frequency target windows. |
+| `model_loc`, `model_class` | Model adapter module/class. |
+| `hf_model_name` | Hugging Face model ID (online) or local model path (offline). |
+| `device` | Preferred device string for model scoring (`"cuda"` or `"cpu"`). |
+| `apply_postcase` | Output post-casing pass (`True` / `False` / omitted for auto-detect). |
+| `use_wordfreq` | Legacy key; currently not decision-driving in the active code path. |
 
 Offline model paths:
 
 - English: `models/openai-community-gpt2-medium`
 - German: `models/dbmdz-german-gpt2`
 
-## 5. Practical Tuning Order (German)
+## 6. Practical Tuning Order (German)
 
 For stronger non-continuation behavior:
 
 1. Increase `num_to_test`.
-2. Use `force_max_surprisal: True`.
-3. Tune `max_repeat` (often `2` to `4`).
+2. Optionally switch to `force_max_surprisal: True`.
+3. Tune `max_repeat`.
 
-For cleaner, familiar-looking words:
+For cleaner familiar words:
 
-1. Raise `min_zipf` (for example `3.0 -> 3.5`).
+1. Raise `min_zipf`.
 2. Keep `lowercase_only: True`.
 3. Keep `min_word_len >= 3`.
 4. Expand `exclude_words`.
 
-For stricter thresholding (Mode A only):
+For stricter thresholding (Mode A):
 
 1. Raise `min_abs`.
 2. Raise `min_delta`.

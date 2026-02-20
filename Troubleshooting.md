@@ -64,7 +64,8 @@ Tune parameters according to your selection mode:
 Then validate with:
 
 ```bash
-python scripts/assess_de_output.py --input german_sample.txt --output german_ready.csv --params params_de.txt --min-delta 0 --strict
+python assess_output.py --input german_sample.txt --output german_ready.csv --params params_de.txt --min-delta 0 --strict
+python assess_de_output.py --input german_sample.txt --output german_ready.csv --params params_de.txt --min-delta 0 --strict
 ```
 
 ## `Could not find enough distractors` Warning
@@ -76,16 +77,18 @@ Common causes:
 - `num_to_test` is too high for the filtered vocabulary.
 - vocabulary filters are strict (`min_zipf`, `lowercase_only`, `min_word_len`).
 - many words are excluded (`exclude_words`) or blocked by repeat limits (`max_repeat`).
+- strict length matching (`enforce_length_match: True`) leaves too few same-length options for some positions.
 
 What to change first:
 
 - reduce `num_to_test`
 - slightly lower `min_zipf`
 - increase `max_repeat` if repetition constraints are too tight
+- if short-word coverage is poor, lower `min_word_len` or adjust `include_words`
 
 This warning does not stop generation; the system continues with whatever candidates it found.
 
-Use `scripts/assess_de_output.py` to verify whether final output quality is still acceptable.
+Use `assess_output.py` (or `assess_de_output.py` for German-only) to verify final output quality.
 
 ## Ibex Output Does Not Parse
 

@@ -31,7 +31,8 @@ This page summarizes what each Python file does and whether it is core, optional
 
 | File | Role | Keep? |
 |---|---|---|
-| `scripts/assess_de_output.py` | Post-generation quality checker for German outputs (`x-x-x` placement, nonword detection, `delta` plausibility check). | Yes |
+| `assess_output.py` | Language-agnostic post-generation checker (works with English and German based on params model wiring). | Yes |
+| `assess_de_output.py` | Post-generation quality checker for German outputs (placeholder policy, nonword detection, length matching, `delta` plausibility check). | Yes |
 | `scripts/smoke_test.py` | Quick validation for parser/config/module wiring sanity checks. | Yes |
 | `download_model.py` | Downloads local model files needed by this repo. | Yes |
 | `fix_output_casing.py` | Standalone post-processor for German noun/proper-noun casing. | Optional |
