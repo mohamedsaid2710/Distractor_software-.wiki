@@ -69,7 +69,8 @@ python assess_output.py -i german_sample.txt -o german_ready.txt -p params_de.tx
 
 ## `Could not find enough distractors` Warning
 
-This warning means the candidate pool for that position is smaller than `num_to_test`, even after widening frequency bins.
+This is a warning, not a hard error. Generation continues and writes output.
+It means the candidate pool for that position is smaller than `num_to_test`, even after widening frequency bins.
 
 Common causes:
 

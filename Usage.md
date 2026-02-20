@@ -61,6 +61,7 @@ Output formats:
 - `-f delim` (default): semicolon table.
 - `-f ibex`: PCIbex-ready item lines.
 - Output filenames can use `.txt` or `.csv`.
+- If you see `Could not find enough distractors`, this is usually non-fatal; generation continues with a smaller pool (see [[Troubleshooting]]).
 
 ### 3.1 CLI Arguments for `distract.py`
 
