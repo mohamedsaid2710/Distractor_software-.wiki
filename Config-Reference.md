@@ -272,7 +272,7 @@ Use when your priority is strongest non-continuation behavior.
 
 ```txt
 # required
-min_delta: 0.5
+min_delta: 10
 min_abs: 24
 num_to_test: 200
 
@@ -296,7 +296,7 @@ max_repeat: 2
 # lexical quality
 exclude_words: "exclude.txt"
 include_words: "data/german_data/vocab.txt"
-min_zipf: 3.0
+min_zipf: 2.5
 lowercase_only: True
 min_word_len: 3
 exclude_propn_candidates: True
@@ -313,7 +313,7 @@ Use when you want lower runtime and straightforward threshold behavior.
 
 ```txt
 # required
-min_delta: 0.5
+min_delta: 10
 min_abs: 24
 num_to_test: 120
 
@@ -354,7 +354,7 @@ Use as a clean baseline for English runs.
 
 ```txt
 # required
-min_delta: 0.5
+min_delta: 10
 min_abs: 25
 num_to_test: 120
 
@@ -391,4 +391,4 @@ apply_postcase: False
 python assess_output.py -i <input.txt> -o <output.txt> -p <params.txt> --min-delta 0 --strict
 ```
 
-If you see many `Could not find enough distractors` warnings, reduce `num_to_test` first, then slightly lower lexical strictness.
+If you see many `Could not find enough distractors` warnings, reduce `num_to_test` first, then slightly lower lexical strictness. However, it does not lead the run to crash. 
