@@ -27,13 +27,25 @@ This codebase has been adapted and differs from the original implementation.
 
 ## Fast Start
 
+```bash 
+python -m pip install -r requirements.txt 
+``` 
+
+### For English: 
 ```bash
-python -m pip install -r requirements.txt
 python distract.py -i English_sample.txt -o output_en.txt -p params.txt -f delim
-python distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f delim
-python assess_output.py -i german_sample.txt -o output_de.txt -p params_de.txt --min-delta 0 --strict
-python assess_output.py -i English_sample.txt -o output_en.txt -p params.txt --min-delta 0 --strict
 ```
+```bash 
+python distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f delim
+``` 
+
+### For German: 
+```bash 
+python assess_output.py -i german_sample.txt -o output_de.txt -p params_de.txt --min-delta 0 --strict
+```
+```bash 
+python assess_output.py -i English_sample.txt -o output_en.txt -p params.txt --min-delta 0 --strict
+``` 
 
 Optional offline model download:
 
