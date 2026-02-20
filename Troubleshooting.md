@@ -1,3 +1,5 @@
+# Troubleshooting
+
 ## `python` Command Not Found on Windows
 
 Use the Python launcher command instead:
@@ -31,8 +33,8 @@ hf_model_name: "models/dbmdz-german-gpt2"
 
 ## Noisy TensorFlow / cuDNN Warnings
 
-These warnings can appear from backend library imports and are usually non-fatal for this pipeline.
-The scoring path is PyTorch-based.
+These warnings can appear from backend imports and are usually non-fatal for this pipeline.  
+The scoring path in this project is PyTorch-based.
 
 ## German Post-Casing Does Not Apply
 
@@ -46,13 +48,24 @@ Also ensure `apply_postcase` is enabled for your German run if desired.
 
 ## Distractor Quality Is Weak
 
-Tune parameters in your selected config file:
+Tune parameters according to your selection mode:
 
-- raise `min_delta`
-- raise `min_abs`
-- raise `num_to_test`
-- tighten `exclude_words`
-- provide a curated `include_words`
+- If `force_max_surprisal: True`:
+  - raise `num_to_test` first
+  - tune lexical filters (`min_zipf`, `lowercase_only`, `min_word_len`)
+  - tighten `exclude_words`
+  - tune `max_repeat` to balance repetition vs pool size
+- If `force_max_surprisal: False`:
+  - raise `min_delta`
+  - raise `min_abs`
+  - raise `num_to_test`
+  - tighten `exclude_words`
+
+Then validate with:
+
+```bash
+python scripts/assess_de_output.py --input german_sample.txt --output german_ready.csv --params params_de.txt --min-delta 0 --strict
+```
 
 ## `Could not find enough distractors` Warning
 
@@ -84,4 +97,8 @@ Check:
 
 ## Contact 
 
-If you run into any issues, please open an issue in this repository. I’ll be happy to help and improve the project based on your feedback. 
+If you run into issues not covered here, open a repository issue with:
+
+- command used
+- params file used
+- full error output

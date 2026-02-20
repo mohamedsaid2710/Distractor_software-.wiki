@@ -1,12 +1,14 @@
-This repository supports ready-to-use Ibex files.
+# Ibex Integration
 
-## Generate Ibex Items
+This repository supports direct generation of PCIbex-ready Maze items.
+
+## 1. Generate Ibex Items
 
 ```bash
 python distract.py -i English_sample.txt -o output_ibex.txt -p params.txt -f ibex
 ```
 
-Or convert an existing `delim` output file with `ibexify.py`:
+Or convert an existing `delim` file with `ibexify.py`:
 
 ```bash
 python ibexify.py -i output_en.csv -o output_ibex.txt
@@ -18,9 +20,9 @@ Windows (PowerShell/CMD):
 py ibexify.py -i output_en.csv -o output_ibex.txt
 ```
 
-## Output Shape
+## 2. Output Shape
 
-Each line is emitted as:
+Each output line has this shape:
 
 ```text
 [["tag", id], "Maze", {s:"<sentence>", a:"<distractor sequence>"}],
@@ -33,7 +35,7 @@ Field meanings:
 - `s`: source sentence.
 - `a`: distractor sequence for Maze.
 
-## Use in an Ibex Script
+## 3. Use in an Ibex Script
 
 ```javascript
 var items = [
@@ -41,7 +43,7 @@ var items = [
 ];
 ```
 
-## Validation Checklist
+## 4. Validation Checklist
 
 - Use `-f ibex` in `distract.py`.
 - Keep each generated line comma-terminated.

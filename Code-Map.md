@@ -1,4 +1,6 @@
-This page explains what each Python file in the repository does and whether it is core, optional, or removable.
+# Code Map
+
+This page summarizes what each Python file does and whether it is core, optional, or removable.
 
 ## Core Pipeline Files
 
@@ -29,7 +31,8 @@ This page explains what each Python file in the repository does and whether it i
 
 | File | Role | Keep? |
 |---|---|---|
+| `scripts/assess_de_output.py` | Post-generation quality checker for German outputs (`x-x-x` placement, nonword detection, `delta` plausibility check). | Yes |
+| `scripts/smoke_test.py` | Quick validation for parser/config/module wiring sanity checks. | Yes |
 | `download_model.py` | Downloads local model files needed by this repo. | Yes |
 | `fix_output_casing.py` | Standalone post-processor for German noun/proper-noun casing. | Optional |
 | `ibexify.py` | Converts existing `delim` output files to Ibex format. | Optional |
-

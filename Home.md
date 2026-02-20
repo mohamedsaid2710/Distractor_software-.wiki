@@ -1,50 +1,41 @@
 # Distractor Software Wiki
 
-Distractor Software generates distractors for the maze task for psycholinguistic experiments.
+Distractor Software generates Maze-style distractors for psycholinguistic experiments in English and German.
 
 ## Attribution
 
-This project is based on the original Maze repository by **[Victoria Boyce](https://github.com/vboyce/Maze)**
-
-
-- This codebase has been adapted and differs from the original implementation.
+This project is based on the original Maze repository by [Victoria Boyce](https://github.com/vboyce/Maze).  
+This codebase has been adapted and differs from the original implementation.
 
 ## At a Glance
 
-- English and German pipelines are both **Transformer-based**.
-- Outputs are available as *delim* tables or *ibex* ready-to-use format.
-- Models run online by default (Hugging Face IDs). Local offline files are optional.
-- All run criteria are configurable through `params.txt` / `params_de.txt` (see [[Config Reference]]).
-- Output quality can be validated with `scripts/assess_de_output.py` (see [[Usage]]).
-- Documentation includes Linux, macOS, and Windows command examples.
+- English and German pipelines are Transformer-based.
+- Output formats: `delim` (semicolon table) and `ibex` (PCIbex-ready lines).
+- Models run online by default via Hugging Face IDs; local offline paths are optional.
+- Run behavior is controlled by `params.txt` and `params_de.txt`.
+- German output quality can be checked with `scripts/assess_de_output.py`.
 
 ## Models
 
-| Language | Model | Default param file |
+| Language | Model | Default params file |
 |---|---|---|
 | English | `openai-community/gpt2-medium` | `params.txt` |
 | German | `dbmdz/german-gpt2` | `params_de.txt` |
 
 ## Fast Start
-After downloading or cloning the repo, do the following to run the software:
 
 ```bash
 python -m pip install -r requirements.txt
+python distract.py -i English_sample.txt -o output_en.csv -p params.txt -f delim
 ```
 
-Then to create distractors, see [[Usage]] for more details:
-
-```bash 
-python distract.py -i English_sample.txt -o output_en.csv -p params.txt -f delim 
-```
-
-Optional offline setup, only if you prefer to run locally:
+Optional offline model download:
 
 ```bash
 python download_model.py --all
 ```
 
-## Documentation Map
+## Documentation
 
 - [[Usage]]
 - [[Config Reference]]
