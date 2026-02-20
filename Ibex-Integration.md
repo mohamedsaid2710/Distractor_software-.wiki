@@ -11,13 +11,13 @@ python distract.py -i English_sample.txt -o output_ibex.txt -p params.txt -f ibe
 Or convert an existing `delim` file with `ibexify.py`:
 
 ```bash
-python ibexify.py -i output_en.csv -o output_ibex.txt
+python ibexify.py -i output_en.txt -o output_ibex.txt
 ```
 
 Windows (PowerShell/CMD):
 
 ```powershell
-py ibexify.py -i output_en.csv -o output_ibex.txt
+py ibexify.py -i output_en.txt -o output_ibex.txt
 ```
 
 ## 2. Output Shape

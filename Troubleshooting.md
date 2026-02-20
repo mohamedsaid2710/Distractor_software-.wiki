@@ -6,7 +6,7 @@ Use the Python launcher command instead:
 
 ```powershell
 py --version
-py distract.py -i English_sample.txt -o output_en.csv -p params.txt -f delim
+py distract.py -i English_sample.txt -o output_en.txt -p params.txt -f delim
 ```
 
 ## English Model Fails to Load
@@ -64,8 +64,7 @@ Tune parameters according to your selection mode:
 Then validate with:
 
 ```bash
-python assess_output.py --input german_sample.txt --output german_ready.csv --params params_de.txt --min-delta 0 --strict
-python assess_de_output.py --input german_sample.txt --output german_ready.csv --params params_de.txt --min-delta 0 --strict
+python assess_output.py -i german_sample.txt -o german_ready.txt -p params_de.txt --min-delta 0 --strict
 ```
 
 ## `Could not find enough distractors` Warning
@@ -88,7 +87,7 @@ What to change first:
 
 This warning does not stop generation; the system continues with whatever candidates it found.
 
-Use `assess_output.py` (or `assess_de_output.py` for German-only) to verify final output quality.
+Use `assess_output.py` to verify final output quality.
 
 ## Ibex Output Does Not Parse
 

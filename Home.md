@@ -15,7 +15,7 @@ This codebase has been adapted and differs from the original implementation.
 - Models run online by default via Hugging Face IDs; local offline paths are optional.
 - Run behavior is controlled by `params.txt` and `params_de.txt`.
 - Cross-language output quality can be checked with `assess_output.py`.
-- German-specific checker remains available as `assess_de_output.py`.
+- Input/output filenames may use `.txt` or `.csv` (extension does not change parsing logic).
 - Full parameter semantics and tuning guidance are in [[Config Reference]].
 
 ## Models
@@ -29,10 +29,10 @@ This codebase has been adapted and differs from the original implementation.
 
 ```bash
 python -m pip install -r requirements.txt
-python distract.py -i English_sample.txt -o output_en.csv -p params.txt -f delim
-python assess_output.py --input English_sample.txt --output output_en.csv --params params.txt --min-delta 0 --strict
-python distract.py -i german_sample.txt -o german_ready.csv -p params_de.txt -f delim
-python assess_output.py --input german_sample.txt --output german_ready.csv --params params_de.txt --min-delta 0 --strict
+python distract.py -i English_sample.txt -o output_en.txt -p params.txt -f delim
+python distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f delim
+python assess_output.py -i german_sample.txt -o output_de.txt -p params_de.txt --min-delta 0 --strict
+python assess_output.py -i English_sample.txt -o output_en.txt -p params.txt --min-delta 0 --strict
 ```
 
 Optional offline model download:

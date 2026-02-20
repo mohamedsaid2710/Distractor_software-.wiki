@@ -45,7 +45,7 @@ Linux/macOS example:
 ```bash
 cp params_de.txt params_de_exp1.txt
 # edit params_de_exp1.txt
-python distract.py -i german_sample.txt -o german_ready.csv -p params_de_exp1.txt -f delim
+python distract.py -i german_sample.txt -o german_exp1.txt -p params_de_exp1.txt -f delim
 ```
 
 Windows example:
@@ -53,13 +53,14 @@ Windows example:
 ```powershell
 Copy-Item params_de.txt params_de_exp1.txt
 # edit params_de_exp1.txt
-py distract.py -i german_sample.txt -o german_ready.csv -p params_de_exp1.txt -f delim
+py distract.py -i german_sample.txt -o german_exp1.txt -p params_de_exp1.txt -f delim
 ```
 
 Output formats:
 
 - `-f delim` (default): semicolon table.
 - `-f ibex`: PCIbex-ready item lines.
+- Output filenames can use `.txt` or `.csv`.
 
 ### 3.1 CLI Arguments for `distract.py`
 
@@ -90,16 +91,8 @@ Arguments:
 Cross-language checker (recommended; picks model behavior from `--params`):
 
 ```bash
-python assess_output.py --input English_sample.txt --output output_en.csv --params params.txt --min-delta 0 --strict
-python assess_output.py --input german_sample.txt --output german_ready.csv --params params_de_exp1.txt --min-delta 0 --strict
-```
-
-German-specific checker (legacy/compatible):
-
-Run after generation:
-
-```bash
-python assess_de_output.py --input german_sample.txt --output german_ready.csv --params params_de_exp1.txt --min-delta 0 --strict
+python assess_output.py -i English_sample.txt -o output_sample.txt --params params.txt --min-delta 0 --strict
+python assess_output.py -i german_sample.txt -o output_sample.txt --params params_de.txt --min-delta 0 --strict
 ```
 
 The checker does not generate distractors. It compares input and output position-by-position and verifies:
@@ -110,10 +103,10 @@ The checker does not generate distractors. It compares input and output position
 - length matching if `enforce_length_match: True`
 - plausibility margin `delta = surprisal(distractor) - surprisal(target) > min-delta`
 
-Why both `--input` and `--output` are required:
+Why both `-i` and `-o` are required:
 
-- `--input` provides target words and contexts.
-- `--output` provides generated distractors to score against those contexts.
+- `-i` provides target words and contexts.
+- `-o` provides generated distractors to score against those contexts.
 
 Key output fields:
 
@@ -131,7 +124,7 @@ With `--strict`, exit code is non-zero if any error is found.
 Usage shape:
 
 ```bash
-python assess_output.py [-h] --input INPUT --output OUTPUT [--params PARAMS] [--min-delta MIN_DELTA] [--max-examples MAX_EXAMPLES] [--strict]
+python assess_output.py [-h] -i INPUT -o OUTPUT [-p PARAMS] [--min-delta MIN_DELTA] [--max-examples MAX_EXAMPLES] [--strict]
 ```
 
 Arguments:
@@ -139,29 +132,9 @@ Arguments:
 | Argument | Required | Meaning |
 |---|---|---|
 | `-h`, `--help` | no | Show help and exit. |
-| `--input` | yes | Source input file used for generation contexts. |
-| `--output` | yes | Generated `delim` output file to evaluate. |
-| `--params` | no | Params file used to load the model adapter. Default: `params.txt`. |
-| `--min-delta` | no | Minimum accepted delta. Default: `0.0`. |
-| `--max-examples` | no | Maximum number of failure examples printed. Default: `12`. |
-| `--strict` | no | Return non-zero exit code on any detected error. |
-
-### 4.2 CLI Arguments for `assess_de_output.py` (German-specific)
-
-Usage shape:
-
-```bash
-python assess_de_output.py [-h] --input INPUT --output OUTPUT [--params PARAMS] [--min-delta MIN_DELTA] [--max-examples MAX_EXAMPLES] [--strict]
-```
-
-Arguments:
-
-| Argument | Required | Meaning |
-|---|---|---|
-| `-h`, `--help` | no | Show help and exit. |
-| `--input` | yes | Source input file (German contexts). |
-| `--output` | yes | Generated `delim` output file to evaluate. |
-| `--params` | no | Params file used to load German model. Default: `params_de.txt`. |
+| `-i`, `--input` | yes | Source input file used for generation contexts (`.txt` or `.csv`). |
+| `-o`, `--output` | yes | Generated `delim` output file to evaluate (`.txt` or `.csv`). |
+| `-p`, `--params` | no | Params file used to load the model adapter. Default: `params.txt`. |
 | `--min-delta` | no | Minimum accepted delta. Default: `0.0`. |
 | `--max-examples` | no | Maximum number of failure examples printed. Default: `12`. |
 | `--strict` | no | Return non-zero exit code on any detected error. |
