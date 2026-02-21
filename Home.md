@@ -26,7 +26,7 @@ This codebase has been adapted and differs from the original implementation.
 | English | `openai-community/gpt2-medium` | `params.txt` |
 | German | `dbmdz/german-gpt2` | `params_de.txt` |
 
-## Fast Start
+## How to Start
 
 ```bash 
 python -m pip install -r requirements.txt 
