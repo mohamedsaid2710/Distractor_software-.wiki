@@ -1,4 +1,3 @@
-# Usage
 
 ## 1. Install Dependencies
 
