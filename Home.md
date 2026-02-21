@@ -1,4 +1,4 @@
-# Distractor Software Wiki ✨ 
+
 
 Distractor Software generates Maze-style distractors for psycholinguistic experiments in English and German.
 
@@ -32,7 +32,7 @@ This codebase has been adapted and differs from the original implementation.
 python -m pip install -r requirements.txt 
 ``` 
 
-### For English: 
+### For English:  
 ```bash
 python distract.py -i English_sample.txt -o output_en.txt -p params.txt -f delim
 ```
@@ -50,7 +50,7 @@ python distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f del
 python assess_output.py -i german_sample.txt -o output_de.txt -p params_de.txt --min-delta 0 --strict
 ```
 
-Optional offline model download:
+Optional offline model download 👇:
 
 ```bash
 python download_model.py --all
