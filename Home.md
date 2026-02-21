@@ -1,4 +1,5 @@
 
+## Distractor Software Wiki  
 
 Distractor Software generates Maze-style distractors for psycholinguistic experiments in English and German.
 
