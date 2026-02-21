@@ -1,4 +1,4 @@
-# Distractor Software Wiki
+# Distractor Software Wiki ✨ 
 
 Distractor Software generates Maze-style distractors for psycholinguistic experiments in English and German.
 
@@ -7,7 +7,7 @@ Distractor Software generates Maze-style distractors for psycholinguistic experi
 This project is based on the original Maze repository by [Victoria Boyce](https://github.com/vboyce/Maze).  
 This codebase has been adapted and differs from the original implementation.
 
-## At a Glance
+## At a Glance 
 
 - English and German pipelines are Transformer-based.
 - Output formats: `delim` (semicolon table) and `ibex` (PCIbex-ready lines).
@@ -26,7 +26,7 @@ This codebase has been adapted and differs from the original implementation.
 | English | `openai-community/gpt2-medium` | `params.txt` |
 | German | `dbmdz/german-gpt2` | `params_de.txt` |
 
-## How to Start
+## How to Start 📍 
 
 ```bash 
 python -m pip install -r requirements.txt 
@@ -49,7 +49,6 @@ python distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f del
 ```bash 
 python assess_output.py -i german_sample.txt -o output_de.txt -p params_de.txt --min-delta 0 --strict
 ```
-
 
 Optional offline model download:
 
