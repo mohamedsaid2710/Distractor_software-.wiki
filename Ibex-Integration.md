@@ -1,6 +1,5 @@
-# Ibex Integration
 
-This repository supports direct generation of PCIbex-ready Maze items.
+*This repository supports direct generation of PCIbex-ready Maze items.*
 
 ## 1. Generate Ibex Items
 
