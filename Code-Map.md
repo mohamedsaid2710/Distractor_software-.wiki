@@ -1,4 +1,3 @@
-# Code Map
 
 This page summarizes what each Python file does and whether it is core, optional, or removable.
 
