@@ -73,7 +73,7 @@ Threshold equations:
 - The system is frequency-aware when building candidate pools (length + frequency thresholds).
 - If candidate count is below `num_to_test`, the search widens to both lower-frequency and higher-frequency bins.
 - Final selection is surprisal-based (Mode A or Mode B logic), not "closest frequency" matching.
-- In German dictionary mode, `min_zipf` still acts as a hard minimum-frequency floor before selection.
+- In Zipf dictionary mode, `min_zipf` acts as a hard minimum-frequency floor before selection.
 
 ```mermaid
 flowchart TD
@@ -117,12 +117,11 @@ flowchart TD
 | Key | Type | Required | Default if Omitted | Used In | What It Controls |
 |---|---|---|---|---|---|
 | `exclude_words` | path string | no | `"exclude.txt"` | `wordfreq_distractor.py` | Denylist file (one token per line). |
-| `include_words` | path string / `None` | no | `None` | `wordfreq_distractor.py`, `sentence_set.py` | English dictionary whitelist intersection; also exact-length fallback pool during selection. |
-| `min_zipf` | float | no | `3.0` (German dict path) | `wordfreq_distractor.py` | German candidate minimum frequency floor. |
-| `lowercase_only` | bool | no | `False` (German dict path) | `wordfreq_distractor.py` | Restricts German candidate forms to lowercase variants. |
-| `min_word_len` | int | no | `3` (German dict path) | `wordfreq_distractor.py` | Drops very short candidate words from dictionary build. |
-| `exclude_propn_candidates` | bool | no | `False` | `sentence_set.py` | Filters candidates tagged as proper nouns (`PROPN`) if German spaCy pipeline is available. |
-| `use_wordfreq` | bool | no | ignored | legacy key | Kept for compatibility; not currently used to branch logic. |
+| `include_words` | path string / `None` | no | `None` | `wordfreq_distractor.py`, `sentence_set.py` | Optional whitelist source for dictionary build; also exact-length fallback pool during selection. |
+| `min_zipf` | float | no | class-dependent (`3.0` in both Zipf dicts) | `wordfreq_distractor.py` | Minimum frequency floor for Zipf-based dictionaries (`wordfreq_English_zipf_dict`, `wordfreq_German_zipf_dict`). |
+| `lowercase_only` | bool | no | class-dependent (`True` in English Zipf, `False` in German Zipf) | `wordfreq_distractor.py` | Restricts candidate forms to lowercase-only tokens in Zipf-based dictionaries. |
+| `min_word_len` | int | no | `3` | `wordfreq_distractor.py` | Drops very short candidate words in Zipf-based dictionaries. |
+| `exclude_propn_candidates` | bool | no | `False` | `sentence_set.py` | Filters candidates tagged as proper nouns (`PROPN`) when spaCy model is available for the active language (`en`/`de`). |
 
 ### 3.4 Pipeline Wiring Keys (Modules, classes, model source)
 
@@ -214,38 +213,33 @@ flowchart TD
 
 ### `min_zipf`
 
-- German-only frequency floor.
+- Frequency floor for Zipf-based dictionaries (English and German).
 - Higher: cleaner/familiar words, smaller pool.
 - Lower: larger pool, more rare words.
 
 ### `lowercase_only`
 
-- German-only candidate form restriction.
+- Candidate form restriction for Zipf-based dictionaries.
 - `True` reduces casing/proper-name artifacts.
 - Can reduce pool size for some words.
 
 ### `min_word_len`
 
-- German-only minimum token length in dictionary creation.
+- Minimum token length in Zipf-based dictionary creation.
 - Raising it removes short tokens and shrinks the pool.
 - Lowering it helps short-word coverage but may admit noisier forms.
 
 ### `exclude_propn_candidates`
 
-- Filters `PROPN` candidates during scoring when spaCy German model is installed.
+- Filters `PROPN` candidates during scoring when spaCy model is installed for the current language.
 - Improves quality by reducing names/places as distractors.
 - Slight runtime cost from POS checks.
-
-### `use_wordfreq`
-
-- Legacy compatibility key; currently not used to switch behavior in active path.
-- Safe to keep; changing it currently has no effect.
 
 ### `dictionary_loc`, `dictionary_class`
 
 - Choose candidate dictionary backend.
 - Normally:
-  - English: `wordfreq_English_dict`
+  - English: `wordfreq_English_zipf_dict` (recommended) or `wordfreq_English_dict` (legacy)
   - German: `wordfreq_German_zipf_dict`
 
 ### `threshold_loc`, `threshold_name`
@@ -298,7 +292,7 @@ For cleaner participant-facing words:
 2. Keep `lowercase_only: True`.
 3. Keep `min_word_len >= 3`.
 4. Expand `exclude_words`.
-5. Keep `exclude_propn_candidates: True` (German).
+5. Keep `exclude_propn_candidates: True` (for the active language if spaCy model is installed).
 
 For repeated `Could not find enough distractors` warnings:
 
@@ -405,7 +399,7 @@ num_to_test: 120
 
 # wiring
 dictionary_loc: "wordfreq_distractor"
-dictionary_class: "wordfreq_English_dict"
+dictionary_class: "wordfreq_English_zipf_dict"
 threshold_loc: "wordfreq_distractor"
 threshold_name: "get_thresholds_en"
 model_loc: "models.english_code.model"
@@ -423,6 +417,10 @@ max_repeat: 1
 # lexical quality
 exclude_words: "exclude.txt"
 include_words: None
+min_zipf: 3.0
+lowercase_only: True
+min_word_len: 3
+exclude_propn_candidates: True
 
 # form constraints
 first_token_placeholder: True

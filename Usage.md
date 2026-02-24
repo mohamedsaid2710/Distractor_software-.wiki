@@ -39,6 +39,11 @@ Recommended workflow:
 2. Edit the copy.
 3. Run `distract.py` with `-p` pointing to that copy.
 
+Notes:
+
+- Current `params.txt` is configured for `wordfreq_English_zipf_dict`.
+- Keep `language` explicit in params (`"en"`/`"de"`) when you rely on language-aware POS filtering (`exclude_propn_candidates`).
+
 Linux/macOS example:
 
 ```bash

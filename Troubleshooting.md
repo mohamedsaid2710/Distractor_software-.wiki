@@ -45,6 +45,22 @@ python -m spacy download de_core_news_sm
 
 Also ensure `apply_postcase` is enabled for your German run if desired.
 
+## `exclude_propn_candidates` Seems Ignored
+
+`exclude_propn_candidates` uses spaCy POS tags for the active language.
+
+Install the language model that matches your params:
+
+```bash
+python -m spacy download en_core_web_sm
+python -m spacy download de_core_news_sm
+```
+
+Then confirm:
+
+- `exclude_propn_candidates: True` in your params file
+- `language: "en"` or `language: "de"` is set explicitly (recommended)
+
 ## Distractor Quality Is Weak
 
 Tune parameters according to your selection mode:

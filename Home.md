@@ -15,6 +15,8 @@ This codebase has been adapted and differs from the original implementation.
 - Generator CLI script is `distract.py`.
 - Models run online by default via Hugging Face IDs; local offline paths are optional.
 - Run behavior is controlled by `params.txt` and `params_de.txt`.
+- English can use `wordfreq_English_zipf_dict` with `min_zipf`, `min_word_len`, and `lowercase_only` controls.
+- `exclude_propn_candidates` is language-aware and uses spaCy for English/German when installed.
 - Cross-language output quality can be checked with `assess_output.py`.
 - `WARNING:root:Could not find enough distractors` is a non-fatal pool-size warning, not a crash (details in [[Troubleshooting]]).
 - Input/output filenames may use `.txt` or `.csv` (extension does not change parsing logic).
@@ -64,5 +66,4 @@ python download_model.py --all
 - [[Ibex Integration]]
 - [[Troubleshooting]]
 - [[Code Map]]
-
 
