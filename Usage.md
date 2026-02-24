@@ -1,6 +1,8 @@
 
 ## 1. Install Dependencies
 
+Recommended Python version: `3.12` (matches repo `.python-version`).
+
 Linux/macOS:
 
 ```bash
@@ -74,7 +76,7 @@ Note: the generator script in this repo is `distract.py` (not `distractors.py`).
 Usage shape:
 
 ```bash
-python distract.py [-h] [-i INPUT] [-o OUTPUT] [-p PARAMETERS] [-f {ibex,delim}] [pos_input] [pos_output]
+python distract.py [-h] -i INPUT -o OUTPUT [-p PARAMETERS] [-f {ibex,delim}]
 ```
 
 Arguments:
@@ -82,14 +84,10 @@ Arguments:
 | Argument | Required | Meaning |
 |---|---|---|
 | `-h`, `--help` | no | Show help and exit. |
-| `-i`, `--input` | no* | Input file path. |
-| `-o`, `--output` | no* | Output file path. |
+| `-i`, `--input` | yes | Input file path. |
+| `-o`, `--output` | yes | Output file path. |
 | `-p`, `--parameters` | no | Params file path. Default: `params.txt`. |
 | `-f`, `--format` | no | Output format: `delim` or `ibex`. Default: `delim`. |
-| `pos_input` | no* | Positional input path (legacy compatibility). |
-| `pos_output` | no* | Positional output path (legacy compatibility). |
-
-\*You must provide input and output either as named args (`-i/-o`) or positional args (`pos_input pos_output`).
 
 ## 4. Assess Output Quality
 

@@ -15,6 +15,7 @@ This codebase has been adapted and differs from the original implementation.
 - Generator CLI script is `distract.py`.
 - Models run online by default via Hugging Face IDs; local offline paths are optional.
 - Run behavior is controlled by `params.txt` and `params_de.txt`.
+- Recommended runtime is Python `3.12` (repo `.python-version`).
 - English can use `wordfreq_English_zipf_dict` with `min_zipf`, `min_word_len`, and `lowercase_only` controls.
 - `exclude_propn_candidates` is language-aware and uses spaCy for English/German when installed.
 - Cross-language output quality can be checked with `assess_output.py`.

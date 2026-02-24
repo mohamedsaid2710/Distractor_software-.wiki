@@ -8,6 +8,11 @@ py --version
 py distract.py -i English_sample.txt -o output_en.txt -p params.txt -f delim
 ```
 
+## Python Version Warning (`pydantic.v1` on 3.14+)
+
+If you see warnings about `pydantic.v1` compatibility on Python `3.14+`, use Python `3.12` for this project.
+The repository already pins this via `.python-version`.
+
 ## English Model Fails to Load
 
 Typical cause: model files are missing locally.
