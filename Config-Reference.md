@@ -68,6 +68,13 @@ Threshold equations:
 - Highest-ranked tested candidate is selected.
 - In this mode, ranking dominates; threshold fields are mostly secondary.
 
+### Frequency vs Surprisal (Important)
+
+- The system is frequency-aware when building candidate pools (length + frequency thresholds).
+- If candidate count is below `num_to_test`, the search widens to both lower-frequency and higher-frequency bins.
+- Final selection is surprisal-based (Mode A or Mode B logic), not "closest frequency" matching.
+- In German dictionary mode, `min_zipf` still acts as a hard minimum-frequency floor before selection.
+
 ```mermaid
 flowchart TD
     A[Start choose_distractor] --> B[Build thresholds and candidate pool]
