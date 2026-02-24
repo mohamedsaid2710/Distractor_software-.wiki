@@ -58,12 +58,3 @@ Optional offline model download 👇:
 ```bash
 python download_model.py --all
 ```
-
-## Documentation
-
-- [[Usage]]
-- [[Config Reference]]
-- [[Ibex Integration]]
-- [[Troubleshooting]]
-- [[Code Map]]
-
