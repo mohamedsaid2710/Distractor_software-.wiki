@@ -31,6 +31,28 @@ If any of the required keys is missing, generation and assessment fail at params
 - The first candidate that passes threshold is selected.
 - If none pass, fallback picks the best available word from tested/fallback pools.
 
+```mermaid
+flowchart TD
+    A[Start choose_distractor] --> B[Build thresholds and candidate pool]
+    B --> C{match_surprisal is True?}
+    C -- Yes --> D[Find candidate whose mean surprisal is closest to target mean]
+    D --> E{Candidate found?}
+    E -- Yes --> R1[Apply casing rules and return]
+    E -- No --> F
+    C -- No --> F[Iterate candidates in order]
+    F --> G[Filter candidate and compute min surprisal across contexts]
+    G --> H[Update best_word if this candidate is stronger]
+    H --> I{Meets all thresholds?}
+    I -- Yes --> R2[Apply casing rules and return immediately]
+    I -- No --> J{More candidates?}
+    J -- Yes --> F
+    J -- No --> K{best_word exists?}
+    K -- Yes --> M[Use best_word]
+    K -- No --> L[Run staged fallback pools and pick best available]
+    L --> M
+    M --> R3[Apply casing and return best available candidate]
+```
+
 Threshold equations:
 
 - If `absolute_threshold_only: False`  
@@ -45,6 +67,22 @@ Threshold equations:
 - Candidates are scored and ranked by implausibility (worst-case surprisal across matched contexts).
 - Highest-ranked tested candidate is selected.
 - In this mode, ranking dominates; threshold fields are mostly secondary.
+
+```mermaid
+flowchart TD
+    A[Start choose_distractor] --> B[Build thresholds and candidate pool]
+    B --> C[force_max_surprisal=True disables early threshold return]
+    C --> D[Iterate all candidates]
+    D --> E[Filter candidate and compute min surprisal across contexts]
+    E --> F[Update best_word if this candidate is stronger]
+    F --> G{More candidates?}
+    G -- Yes --> D
+    G -- No --> H{best_word exists?}
+    H -- Yes --> J[Use best_word]
+    H -- No --> I[Run staged fallback pools and pick best available]
+    I --> J
+    J --> K[Apply casing and return strongest available candidate]
+```
 
 ## 3. Complete Parameter Catalog
 
