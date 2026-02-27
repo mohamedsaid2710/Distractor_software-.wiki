@@ -4,6 +4,7 @@ Default params files:
 
 - English: `params.txt`
 - German: `params_de.txt`
+- Arabic: `params_ar.txt`
 
 ## 1. Format and Parsing Rules
 
@@ -104,6 +105,8 @@ flowchart TD
 | `absolute_threshold_only` | bool | no | `False` | `sentence_set.py` | Mode A only: use `min_abs` alone for threshold. |
 | `match_surprisal` | bool | no | `False` | `sentence_set.py` | Mode A optional branch: choose candidate whose mean surprisal is closest to target mean surprisal. |
 | `max_repeat` | int | no | `0` | `main.py`, `limit_repeats.py` | Global reuse cap for distractor forms across all items (`0` disables cap). |
+| `early_position_boost` | float | no | `0` | `sentence_set.py` | Extra surprisal added to thresholds for early sentence positions (positions 1 through `early_position_count`). Addresses the known issue of plausible distractors at the start of sentences where the LM has little context. |
+| `early_position_count` | int | no | `2` | `sentence_set.py` | Number of word positions (after the placeholder) that receive the `early_position_boost`. |
 
 ### 3.2 Placeholder and Length Keys
 
@@ -189,6 +192,21 @@ flowchart TD
 - `0`: unlimited reuse (no cap).
 - `1`: a distractor is banned after first use.
 - Higher values: allow more reuse and reduce pool pressure.
+
+### `early_position_boost`
+
+- Meaning: extra surprisal added to the threshold for early sentence positions (positions 1 through `early_position_count`).
+- Why: the language model has very little context at the start of a sentence, so distractors at position 2 tend to look plausible. The boost forces the algorithm to pick more clearly-implausible candidates for those positions.
+- `0`: disabled (default); no extra threshold.
+- `5`: moderate boost; recommended starting value.
+- Higher values: stricter, may increase fallback/warning rate for early positions.
+
+### `early_position_count`
+
+- Meaning: how many word positions (after the placeholder) receive the boost.
+- `2` (default): boosts positions 1 and 2 (second and third words).
+- `1`: boosts only position 1 (second word only).
+- Higher values: extends the boost further into the sentence.
 
 ### `first_token_placeholder`
 
@@ -428,10 +446,51 @@ enforce_length_match: True
 apply_postcase: False
 ```
 
-### 6.4 Validation Command (for all presets)
+### 6.4 Arabic Baseline (stable default)
+
+Use as a clean baseline for Arabic runs. Arabic has no casing, so `apply_postcase` is off.
+
+```txt
+# required
+min_delta: 10
+min_abs: 24
+num_to_test: 200
+
+# wiring
+dictionary_loc: "wordfreq_distractor"
+dictionary_class: "wordfreq_Arabic_zipf_dict"
+threshold_loc: "wordfreq_distractor"
+threshold_name: "get_thresholds_ar"
+model_loc: "models.arabic_code.model"
+model_class: "ArabicScorer"
+hf_model_name: "aubmindlab/aragpt2-medium"
+device: "cuda"
+language: "ar"
+
+# selection mode
+force_max_surprisal: True
+absolute_threshold_only: False
+match_surprisal: False
+max_repeat: 2
+
+# lexical quality
+exclude_words: "exclude_ar.txt"
+include_words: None
+min_zipf: 3.0
+lowercase_only: False
+min_word_len: 2
+exclude_propn_candidates: False
+
+# form constraints
+first_token_placeholder: True
+enforce_length_match: True
+apply_postcase: False
+```
+
+### 6.5 Validation Command (for all presets)
 
 ```bash
 python assess_output.py -i <input.txt> -o <output.txt> -p <params.txt> --min-delta 0 --strict
 ```
 
-If you see many `Could not find enough distractors` warnings, reduce `num_to_test` first, then slightly lower lexical strictness. However, it does not lead the run to crash. 
+If you see many `Could not find enough distractors` warnings, reduce `num_to_test` first, then slightly lower lexical strictness. However, it does not lead the run to crash.

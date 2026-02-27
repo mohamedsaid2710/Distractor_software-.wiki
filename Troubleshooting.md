@@ -35,6 +35,12 @@ For German offline mode, set in `params_de.txt`:
 hf_model_name: "models/dbmdz-german-gpt2"
 ```
 
+For Arabic offline mode, set in `params_ar.txt`:
+
+```txt
+hf_model_name: "models/aubmindlab-aragpt2-medium"
+```
+
 ## Noisy TensorFlow / cuDNN Warnings
 
 These warnings can appear from backend imports and are usually non-fatal for this pipeline.  
