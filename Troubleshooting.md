@@ -1,3 +1,4 @@
+# Troubleshooting
 
 ## `python` Command Not Found on Windows
 

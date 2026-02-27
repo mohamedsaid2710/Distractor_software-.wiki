@@ -1,3 +1,4 @@
+# Code Map
 
 This page summarizes what each Python file does and whether it is core, optional, or removable.
 
@@ -24,6 +25,7 @@ This page summarizes what each Python file does and whether it is core, optional
 | `models/english_code/model.py` | Hugging Face English scorer adapter (`openai-community/gpt2-medium`). | Yes |
 | `models/german_code/model.py` | Hugging Face German scorer adapter (`dbmdz/german-gpt2`). | Yes |
 | `models/english_code/__init__.py` | Exports `EnglishScorer` for clean imports. | Yes |
+| `models/german_code/__init__.py` | Package marker for `german_code`. | Yes |
 | `models/__init__.py` | Package marker for `models/`. | Yes |
 
 ## Support / Utility Scripts

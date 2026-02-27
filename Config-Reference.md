@@ -1,3 +1,5 @@
+# Config Reference
+
 This page explains every params key used by `distract.py` and `assess_output.py`.
 
 Default params files:
