@@ -1,6 +1,4 @@
 
-## Distractor Software Wiki
-
 Maze-style distractor stimulus generator for psycholinguistic experiments in English and German. Built on Transformer-based language models (GPT-2), the pipeline selects real-word distractors that are contextually implausible while matching the target word in length and frequency range.
 
 ## Attribution

@@ -1,4 +1,3 @@
-# Ibex Integration
 
 This repository supports direct generation of PCIbex-ready Maze items.
 
