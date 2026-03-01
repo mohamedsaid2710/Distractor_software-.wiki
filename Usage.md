@@ -22,6 +22,7 @@ By default, models load from Hugging Face online. For offline use:
 ```bash
 python download_model.py --english
 python download_model.py --german
+python download_model.py --arabic
 # or
 python download_model.py --all
 ```
@@ -30,6 +31,7 @@ Local model directories:
 
 - English: `models/openai-community-gpt2-medium`
 - German: `models/dbmdz-german-gpt2`
+- Arabic: `models/aubmindlab-aragpt2-medium`
 
 Set `hf_model_name` in params to one of those local paths for offline runs.
 
@@ -44,7 +46,9 @@ Recommended workflow:
 Notes:
 
 - Current `params.txt` is configured for `wordfreq_English_zipf_dict`.
-- Keep `language` explicit in params (`"en"`/`"de"`) when you rely on language-aware POS filtering (`exclude_propn_candidates`).
+- `params_de.txt` is configured for `wordfreq_German_zipf_dict`.
+- `params_ar.txt` is configured for `wordfreq_Arabic_zipf_dict`.
+- Keep `language` explicit in params (`"en"`/`"de"`/`"ar"`) when you rely on language-aware POS filtering (`exclude_propn_candidates`).
 
 Linux/macOS example:
 
@@ -60,6 +64,12 @@ Windows example:
 Copy-Item params_de.txt params_de_exp1.txt
 # edit params_de_exp1.txt
 py distract.py -i german_sample.txt -o german_exp1.txt -p params_de_exp1.txt -f delim
+```
+
+Arabic example:
+
+```bash
+python distract.py -i arabic_sample.txt -o arabic_exp1.txt -p params_ar.txt -f delim
 ```
 
 Output formats:
@@ -96,6 +106,7 @@ Cross-language checker (recommended; picks model behavior from `--params`):
 ```bash
 python assess_output.py -i English_sample.txt -o output_sample.txt --params params.txt --min-delta 0 --strict
 python assess_output.py -i german_sample.txt -o output_sample.txt --params params_de.txt --min-delta 0 --strict
+python assess_output.py -i arabic_sample.txt -o output_sample.txt --params params_ar.txt --min-delta 0 --strict
 ```
 
 The checker does not generate distractors. It compares input and output position-by-position and verifies:
@@ -156,6 +167,7 @@ Example:
 ```csv
 sample;1;The cat sat on the mat.;0 1 2 3 4 5
 sample;2;Maria bought flowers for Sunday.;0 1 2 3 4
+sample;3;القطة جلست على السجادة
 ```
 
 Notes:

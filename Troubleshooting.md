@@ -86,12 +86,21 @@ Tune parameters according to your selection mode:
   - raise `min_abs`
   - raise `num_to_test`
   - tighten `exclude_words`
+- For early sentence positions (word 2–3), raise `early_position_boost` (default: `5`; try `8` or `10`)
 
 Then validate with:
 
 ```bash
 python assess_output.py -i german_sample.txt -o german_ready.txt -p params_de.txt --min-delta 0 --strict
 ```
+
+## Arabic: No POS-Based Proper-Noun Filtering
+
+There is no standard spaCy model for Arabic, so `exclude_propn_candidates` is set to `False` in `params_ar.txt`. To exclude specific names, add them directly to `exclude_ar.txt`.
+
+## Arabic: Diacritics (Tashkeel) in Input
+
+Diacritical marks on Arabic text are automatically stripped for frequency lookups and candidate matching. Both diacritized and undiacritized input will work correctly.
 
 ## `Could not find enough distractors` Warning
 

@@ -197,9 +197,11 @@ flowchart TD
 
 - Meaning: extra surprisal added to the threshold for early sentence positions (positions 1 through `early_position_count`).
 - Why: the language model has very little context at the start of a sentence, so distractors at position 2 tend to look plausible. The boost forces the algorithm to pick more clearly-implausible candidates for those positions.
+- **Mode A** (`force_max_surprisal: False`): raises the threshold a candidate must exceed to be accepted immediately.
+- **Mode B** (`force_max_surprisal: True`): only candidates that meet the boosted threshold qualify for the "best" ranking. If none qualify, falls back to the highest-surprisal candidate regardless.
 - `0`: disabled (default); no extra threshold.
 - `5`: moderate boost; recommended starting value.
-- Higher values: stricter, may increase fallback/warning rate for early positions.
+- Higher values: stricter, may increase fallback rate for early positions.
 
 ### `early_position_count`
 
