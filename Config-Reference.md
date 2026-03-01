@@ -34,25 +34,27 @@ If any of the required keys is missing, generation and assessment fail at params
 
 ```mermaid
 flowchart TD
-    A[Start choose_distractor] --> B[Calculate thresholds and apply early position boost if applicable]
-    B --> B2[Build candidate pool]
+    A[Start choose_distractor] --> B[Calculate surprisal targets\napply early_position_boost if applicable]
+    B --> B2[Build candidate pool via threshold_func + dictionary]
     B2 --> C{match_surprisal is True?}
-    C -- Yes --> D[Find candidate whose mean surprisal is closest to target mean]
+    C -- Yes --> D[Score all candidates: find one whose\nmean surprisal is closest to target mean]
     D --> E{Candidate found?}
-    E -- Yes --> R1[Apply casing rules and return]
+    E -- Yes --> R1[Apply casing and return]
     E -- No --> F
     C -- No --> F[Iterate candidates in order]
-    F --> G[Filter candidate and compute min surprisal across contexts]
-    G --> H[Update best_word if this candidate is stronger]
-    H --> I{Meets all boosted thresholds?}
-    I -- Yes --> R2[Apply casing rules and return immediately]
-    I -- No --> J{More candidates?}
+    F --> G{Passes all filters?\nlength / banned / avoid / propn / continuation}
+    G -- No --> J{More candidates?}
+    G -- Yes --> G2[Compute min surprisal across all contexts]
+    G2 --> H[Update best_word if this candidate scores higher]
+    H --> I{Meets all surprisal targets?}
+    I -- Yes --> R2[Apply casing and return immediately]
+    I -- No --> J
     J -- Yes --> F
-    J -- No --> K{best_word exists?}
+    J -- No --> K{best_word found?}
     K -- Yes --> M[Use best_word]
-    K -- No --> L[Run staged fallback pools and pick best available]
+    K -- No --> L[Run staged fallback pools, pick best available\nLog warning: could not meet threshold]
     L --> M
-    M --> R3[Apply casing and return best available candidate]
+    M --> R3[Apply casing and return]
 ```
 
 Threshold equations:
@@ -79,14 +81,16 @@ Threshold equations:
 
 ```mermaid
 flowchart TD
-    A[Start choose_distractor] --> B[Calculate thresholds and apply early position boost if applicable]
-    B --> B2[Build candidate pool]
-    B2 --> C[force_max_surprisal=True disables early threshold return]
-    C --> D[Iterate all candidates]
-    D --> E[Filter candidate and compute min surprisal across contexts]
-    E --> F[Update best_word if this candidate is stronger]
-    F --> F2[If is_early, also track best_qualified_word that meets boosted threshold]
-    F2 --> G{More candidates?}
+    A[Start choose_distractor] --> B[Calculate surprisal targets\napply early_position_boost if applicable]
+    B --> B2[Build candidate pool via threshold_func + dictionary]
+    B2 --> C[force_max_surprisal=True: iterate all candidates\nmatch_surprisal always disabled in Mode B]
+    C --> D[Iterate candidates]
+    D --> E{Passes all filters?\nlength / banned / avoid / propn / continuation}
+    E -- No --> G{More candidates?}
+    E -- Yes --> E2[Compute min surprisal across all contexts]
+    E2 --> F[Update best_word if this candidate scores higher]
+    F --> F2[If is_early and early_boost > 0:\nalso update best_qualified_word if meets boosted target]
+    F2 --> G
     G -- Yes --> D
     G -- No --> H1{best_qualified_word exists?}
     H1 -- Yes --> J1[Use best_qualified_word]
@@ -94,7 +98,7 @@ flowchart TD
     H -- Yes --> J[Use best_word]
     H -- No --> I[Run staged fallback pools and pick best available]
     I --> J
-    J1 --> K[Apply casing and return candidate]
+    J1 --> K[Apply casing and return]
     J --> K
 ```
 
