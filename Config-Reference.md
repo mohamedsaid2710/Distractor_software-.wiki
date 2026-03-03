@@ -234,12 +234,27 @@ flowchart TD
 
 - Manual cleanup list; fastest way to remove bad lexical items.
 - One word per line, compared case-insensitively in dictionary build.
+- **Quality tip:** For all languages, the most effective quality improvement is to
+  review output runs, identify recurring bad distractors, and add them to the
+  exclude file. The exclude list is a living document — keep expanding it.
+  See `exclude.txt` (English), `exclude_de.txt` (German), and `exclude_ar.txt`
+  (Arabic) for examples.
 
 ### `include_words`
 
-- English dictionary path: optional whitelist intersection.
+- Optional whitelist path; intersection with frequency dictionary.
 - Selection fallback path: optional exact-length candidate reservoir.
 - Can help short-length slots when primary pool is too filtered.
+
+> **German note:** All three languages (English, German, Arabic) use the `wordfreq`
+> Python library as their frequency source at runtime. German noun casing
+> (*Haus*, *Tisch*, *Liebe*) is handled in-memory by `apply_postcase` in
+> `sentence_set.py`, which uses spaCy POS tagging to detect nouns and
+> `.capitalize()` to restore the uppercase first letter. No external data
+> files are needed. The comprehensive `exclude_de.txt` filters out German
+> function words (determiners, pronouns, prepositions, auxiliaries, modals,
+> conjunctions, particles) that would make poor distractors.
+
 
 ### `min_zipf`
 
@@ -364,7 +379,7 @@ max_repeat: 2
 
 # lexical quality
 exclude_words: "exclude_de.txt"
-include_words: "data/german_data/vocab.txt"
+include_words: None
 min_zipf: 2.5
 lowercase_only: True
 min_word_len: 3
@@ -405,7 +420,7 @@ max_repeat: 2
 
 # lexical quality
 exclude_words: "exclude_de.txt"
-include_words: "data/german_data/vocab.txt"
+include_words: None
 min_zipf: 3.0
 lowercase_only: True
 min_word_len: 3

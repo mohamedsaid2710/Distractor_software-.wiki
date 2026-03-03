@@ -74,7 +74,13 @@ Then confirm:
 
 ## Distractor Quality Is Weak
 
-Tune parameters according to your selection mode:
+The single most effective quality improvement for any language is to expand the
+exclude file (`exclude.txt` for English, `exclude_de.txt` for German,
+`exclude_ar.txt` for Arabic). Review a few output runs, identify bad words that
+keep appearing as distractors, and add them to the file. The exclude list is a
+living document — keep growing it.
+
+Beyond the exclude file, tune parameters according to your selection mode:
 
 - If `force_max_surprisal: True`:
   - raise `num_to_test` first

@@ -74,6 +74,7 @@ python assess_output.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt -
 
 - [[Usage]] — installation, generation, assessment, input/output format
 - [[Config Reference]] — full parameter catalog with tuning guidance and presets
+- [[Adding a Language]] — step-by-step guide to integrating a new transformer and language
 - [[Ibex Integration]] — PCIbex output generation and usage
 - [[Troubleshooting]] — common errors and solutions
 - [[Code Map]] — file-by-file overview of the codebase

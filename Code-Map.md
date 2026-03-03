@@ -9,7 +9,7 @@ This page summarizes what each Python file does and whether it is core, optional
 | `main.py` | Orchestrates the full generation pipeline end-to-end. | Yes |
 | `input.py` | Reads and validates input rows, labels, and sentence tokenization. | Yes |
 | `sentence_set.py` | Core distractor-selection logic, scoring loop integration, and casing normalization. | Yes |
-| `wordfreq_distractor.py` | Dictionary backends and threshold helpers for EN/DE distractor candidates. | Yes |
+| `wordfreq_distractor.py` | Dictionary backends and threshold helpers for EN/DE/AR distractor candidates. | Yes |
 | `output.py` | Writes `delim` and `ibex` outputs. | Yes |
 | `set_params.py` | Loads parameter files and validates required keys. | Yes |
 | `limit_repeats.py` | Prevents over-reuse of distractor words across items. | Yes |

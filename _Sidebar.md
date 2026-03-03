@@ -1,6 +1,7 @@
 - [[Home]]
 - [[Usage]]
 - [[Config Reference]]
+- [[Adding a Language]]
 - [[Ibex Integration]]
 - [[Troubleshooting]]
 - [[Code Map]]
