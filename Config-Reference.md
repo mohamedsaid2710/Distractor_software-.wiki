@@ -363,7 +363,7 @@ match_surprisal: False
 max_repeat: 2
 
 # lexical quality
-exclude_words: "exclude.txt"
+exclude_words: "exclude_de.txt"
 include_words: "data/german_data/vocab.txt"
 min_zipf: 2.5
 lowercase_only: True
@@ -404,7 +404,7 @@ match_surprisal: False
 max_repeat: 2
 
 # lexical quality
-exclude_words: "exclude.txt"
+exclude_words: "exclude_de.txt"
 include_words: "data/german_data/vocab.txt"
 min_zipf: 3.0
 lowercase_only: True
