@@ -5,7 +5,7 @@ Use the Python launcher command instead:
 
 ```powershell
 py --version
-py distract.py -i English_sample.txt -o output_en.txt -p params.txt -f delim
+py distract.py -i English_sample.txt -o output_en.txt -p params_en.txt -f delim
 ```
 
 ## Python Version Warning (`pydantic.v1` on 3.14+)
@@ -23,7 +23,7 @@ Fix:
 python download_model.py --english
 ```
 
-If you are offline, set `hf_model_name` in `params.txt` to a valid local path, for example:
+If you are offline, set `hf_model_name` in `params_en.txt` to a valid local path, for example:
 
 ```txt
 hf_model_name: "models/openai-community-gpt2-medium"
@@ -75,7 +75,7 @@ Then confirm:
 ## Distractor Quality Is Weak
 
 The single most effective quality improvement for any language is to expand the
-exclude file (`exclude.txt` for English, `exclude_de.txt` for German,
+exclude file (`exclude_en.txt` for English, `exclude_de.txt` for German,
 `exclude_ar.txt` for Arabic). Review a few output runs, identify bad words that
 keep appearing as distractors, and add them to the file. The exclude list is a
 living document — keep growing it.

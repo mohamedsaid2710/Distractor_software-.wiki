@@ -13,7 +13,7 @@ Based on the original [Maze repository](https://github.com/vboyce/Maze) by Victo
 | **Output formats** | `delim` (semicolon table) and `ibex` (PCIbex-ready lines) |
 | **CLI entry point** | `distract.py` |
 | **Model source** | Hugging Face hub (online) or local directories (offline) |
-| **Configuration** | `params.txt` (EN), `params_de.txt` (DE), `params_ar.txt` (AR) |
+| **Configuration** | `params_en.txt` (EN), `params_de.txt` (DE), `params_ar.txt` (AR) |
 | **Python version** | 3.12 recommended (see `.python-version`) |
 | **Quality checker** | `assess_output.py` validates placeholders, length, and surprisal margins |
 
@@ -31,7 +31,7 @@ Based on the original [Maze repository](https://github.com/vboyce/Maze) by Victo
 
 | Language | Model | Default Params |
 |----------|-------|----------------|
-| English | `openai-community/gpt2-medium` | `params.txt` |
+| English | `openai-community/gpt2-medium` | `params_en.txt` |
 | German | `dbmdz/german-gpt2` | `params_de.txt` |
 | Arabic | `aubmindlab/aragpt2-medium` | `params_ar.txt` |
 
@@ -44,8 +44,8 @@ pip install -r requirements.txt
 ### English
 
 ```bash
-python distract.py -i English_sample.txt -o output_en.txt -p params.txt -f delim
-python assess_output.py -i English_sample.txt -o output_en.txt -p params.txt --min-delta 0 --strict
+python distract.py -i English_sample.txt -o output_en.txt -p params_en.txt -f delim
+python assess_output.py -i English_sample.txt -o output_en.txt -p params_en.txt --min-delta 0 --strict
 ```
 
 ### German
@@ -55,6 +55,13 @@ python distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f del
 python assess_output.py -i german_sample.txt -o output_de.txt -p params_de.txt --min-delta 0 --strict
 ```
 
+### Arabic
+
+```bash
+python distract.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt -f delim
+python assess_output.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt --min-delta 0 --strict
+```
+
 ### Offline Model Download (Optional)
 
 ```bash
@@ -62,13 +69,6 @@ python download_model.py --all
 ```
 
 Then set `hf_model_name` in your params file to the local path (e.g., `models/dbmdz-german-gpt2`).
-
-### Arabic
-
-```bash
-python distract.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt -f delim
-python assess_output.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt --min-delta 0 --strict
-```
 
 ## Wiki Pages
 

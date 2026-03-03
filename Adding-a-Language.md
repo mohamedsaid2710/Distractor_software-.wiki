@@ -181,7 +181,7 @@ Start with the obvious categories for your language:
 > distractor quality is to manually review a few output runs, identify bad words
 > that keep appearing, and add them to the language's exclude file. The exclude
 > list is a living document — expand it as you spot problems. This applies to
-> all languages, not just new ones: check `exclude.txt` (English),
+> all languages, not just new ones: check `exclude_en.txt` (English),
 > `exclude_de.txt` (German), and `exclude_ar.txt` (Arabic) for examples.
 
 ### 6. Sample Input and Smoke Test

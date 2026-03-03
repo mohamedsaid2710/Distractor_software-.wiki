@@ -45,7 +45,7 @@ Recommended workflow:
 
 Notes:
 
-- Current `params.txt` is configured for `wordfreq_English_zipf_dict`.
+- Current `params_en.txt` is configured for `wordfreq_English_zipf_dict`.
 - `params_de.txt` is configured for `wordfreq_German_zipf_dict`.
 - `params_ar.txt` is configured for `wordfreq_Arabic_zipf_dict`.
 - Keep `language` explicit in params (`"en"`/`"de"`/`"ar"`) when you rely on language-aware POS filtering (`exclude_propn_candidates`).
@@ -96,7 +96,7 @@ Arguments:
 | `-h`, `--help` | no | Show help and exit. |
 | `-i`, `--input` | yes | Input file path. |
 | `-o`, `--output` | yes | Output file path. |
-| `-p`, `--parameters` | no | Params file path. Default: `params.txt`. |
+| `-p`, `--parameters` | no | Params file path. Default: `params_en.txt`. |
 | `-f`, `--format` | no | Output format: `delim` or `ibex`. Default: `delim`. |
 
 ## 4. Assess Output Quality
@@ -104,7 +104,7 @@ Arguments:
 Cross-language checker (recommended; picks model behavior from `--params`):
 
 ```bash
-python assess_output.py -i English_sample.txt -o output_sample.txt --params params.txt --min-delta 0 --strict
+python assess_output.py -i English_sample.txt -o output_sample.txt --params params_en.txt --min-delta 0 --strict
 python assess_output.py -i german_sample.txt -o output_sample.txt --params params_de.txt --min-delta 0 --strict
 python assess_output.py -i arabic_sample.txt -o output_sample.txt --params params_ar.txt --min-delta 0 --strict
 ```
@@ -148,7 +148,7 @@ Arguments:
 | `-h`, `--help` | no | Show help and exit. |
 | `-i`, `--input` | yes | Source input file used for generation contexts (`.txt` or `.csv`). |
 | `-o`, `--output` | yes | Generated `delim` output file to evaluate (`.txt` or `.csv`). |
-| `-p`, `--params` | no | Params file used to load the model adapter. Default: `params.txt`. |
+| `-p`, `--params` | no | Params file used to load the model adapter. Default: `params_en.txt`. |
 | `--min-delta` | no | Minimum accepted delta. Default: `0.0`. |
 | `--max-examples` | no | Maximum number of failure examples printed. Default: `12`. |
 | `--strict` | no | Return non-zero exit code on any detected error. |

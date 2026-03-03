@@ -4,7 +4,7 @@ This repository supports direct generation of PCIbex-ready Maze items.
 ## 1. Generate Ibex Items
 
 ```bash
-python distract.py -i English_sample.txt -o output_ibex.txt -p params.txt -f ibex
+python distract.py -i English_sample.txt -o output_ibex.txt -p params_en.txt -f ibex
 ```
 
 Or convert an existing `delim` file with `ibexify.py`:

@@ -2,7 +2,7 @@ This page explains every params key used by `distract.py` and `assess_output.py`
 
 Default params files:
 
-- English: `params.txt`
+- English: `params_en.txt`
 - German: `params_de.txt`
 - Arabic: `params_ar.txt`
 
@@ -129,10 +129,10 @@ flowchart TD
 
 | Key | Type | Required | Default if Omitted | Used In | What It Controls |
 |---|---|---|---|---|---|
-| `exclude_words` | path string | no | `"exclude.txt"` | `wordfreq_distractor.py` | Denylist file (one token per line). |
+| `exclude_words` | path string | no | `"exclude_en.txt"` | `wordfreq_distractor.py` | Denylist file (one token per line). |
 | `include_words` | path string / `None` | no | `None` | `wordfreq_distractor.py`, `sentence_set.py` | Optional whitelist source for dictionary build; also exact-length fallback pool during selection. |
 | `min_zipf` | float | no | class-dependent (`3.0` in both Zipf dicts) | `wordfreq_distractor.py` | Minimum frequency floor for Zipf-based dictionaries (`wordfreq_English_zipf_dict`, `wordfreq_German_zipf_dict`). |
-| `lowercase_only` | bool | no | class-dependent (`True` in English Zipf, `False` in German Zipf) | `wordfreq_distractor.py` | Restricts candidate forms to lowercase-only tokens in Zipf-based dictionaries. |
+| `lowercase_only` | bool | no | `True` (in both English and German Zipf dicts) | `wordfreq_distractor.py` | Restricts candidate forms to lowercase-only tokens in Zipf-based dictionaries. |
 | `min_word_len` | int | no | `3` | `wordfreq_distractor.py` | Drops very short candidate words in Zipf-based dictionaries. |
 | `exclude_propn_candidates` | bool | no | `False` | `sentence_set.py` | Filters candidates tagged as proper nouns (`PROPN`) when spaCy model is available for the active language (`en`/`de`). |
 
@@ -148,7 +148,7 @@ flowchart TD
 | `model_class` | class string | no | `"EnglishScorer"` | `main.py`, `assess_output.py` | Model adapter class name. |
 | `hf_model_name` | model ID or local path | no | class-specific | model adapters | Hugging Face model ID (online) or local directory path (offline). |
 | `device` | string | no | auto (`cuda` if available else `cpu`) | model adapters | Target compute device for scoring. |
-| `language` | string (`en`/`de`) | no | auto-detected | `sentence_set.py` | Explicit language hint for casing behavior. |
+| `language` | string (`en`/`de`/`ar`) | no | auto-detected | `sentence_set.py` | Explicit language hint for casing behavior. |
 
 ### 3.5 Casing/Post-Processing Key
 
@@ -237,7 +237,7 @@ flowchart TD
 - **Quality tip:** For all languages, the most effective quality improvement is to
   review output runs, identify recurring bad distractors, and add them to the
   exclude file. The exclude list is a living document — keep expanding it.
-  See `exclude.txt` (English), `exclude_de.txt` (German), and `exclude_ar.txt`
+  See `exclude_en.txt` (English), `exclude_de.txt` (German), and `exclude_ar.txt`
   (Arabic) for examples.
 
 ### `include_words`
@@ -258,7 +258,7 @@ flowchart TD
 
 ### `min_zipf`
 
-- Frequency floor for Zipf-based dictionaries (English and German).
+- Frequency floor for Zipf-based dictionaries (English, German, and Arabic).
 - Higher: cleaner/familiar words, smaller pool.
 - Lower: larger pool, more rare words.
 
@@ -286,6 +286,7 @@ flowchart TD
 - Normally:
   - English: `wordfreq_English_zipf_dict` (recommended) or `wordfreq_English_dict` (legacy)
   - German: `wordfreq_German_zipf_dict`
+  - Arabic: `wordfreq_Arabic_zipf_dict`
 
 ### `threshold_loc`, `threshold_name`
 
@@ -293,6 +294,7 @@ flowchart TD
 - Normally:
   - English: `get_thresholds_en`
   - German: `get_thresholds`
+  - Arabic: `get_thresholds_ar`
 
 ### `model_loc`, `model_class`
 
@@ -376,6 +378,8 @@ force_max_surprisal: True
 absolute_threshold_only: False
 match_surprisal: False
 max_repeat: 2
+early_position_boost: 5
+early_position_count: 5
 
 # lexical quality
 exclude_words: "exclude_de.txt"
@@ -417,6 +421,8 @@ force_max_surprisal: False
 absolute_threshold_only: False
 match_surprisal: False
 max_repeat: 2
+early_position_boost: 5
+early_position_count: 5
 
 # lexical quality
 exclude_words: "exclude_de.txt"
@@ -440,7 +446,7 @@ Use as a clean baseline for English runs.
 # required
 min_delta: 10
 min_abs: 25
-num_to_test: 120
+num_to_test: 200
 
 # wiring
 dictionary_loc: "wordfreq_distractor"
@@ -454,13 +460,15 @@ device: "cuda"
 language: "en"
 
 # selection mode
-force_max_surprisal: False
+force_max_surprisal: True
 absolute_threshold_only: False
 match_surprisal: False
 max_repeat: 1
+early_position_boost: 5
+early_position_count: 2
 
 # lexical quality
-exclude_words: "exclude.txt"
+exclude_words: "exclude_en.txt"
 include_words: None
 min_zipf: 3.0
 lowercase_only: True
@@ -499,6 +507,8 @@ force_max_surprisal: True
 absolute_threshold_only: False
 match_surprisal: False
 max_repeat: 2
+early_position_boost: 5
+early_position_count: 2
 
 # lexical quality
 exclude_words: "exclude_ar.txt"
