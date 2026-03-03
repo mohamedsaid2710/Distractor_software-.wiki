@@ -36,7 +36,7 @@ This page summarizes what each Python file does and whether it is core, optional
 | `assess_output.py` | Language-agnostic post-generation checker (works with English and German based on params model wiring). | Yes | 
 | `scripts/smoke_test.py` | Quick validation for parser/config/module wiring sanity checks. | Yes |
 | `download_model.py` | Downloads local model files needed by this repo. | Yes |
-| `fix_output_casing.py` | Standalone post-processor for German noun/proper-noun casing. | Optional |
+| `fix_output_casing.py` | Standalone post-processor for German noun/proper-noun casing (not called by the pipeline; use manually on existing output files). | Optional |
 | `ibexify.py` | Converts existing `delim` output files to Ibex format. | Optional |
 
 ## Pipeline Overview
@@ -60,9 +60,6 @@ flowchart TD
     MORE -- No --> FMT{outformat?}
     FMT -- delim --> SD[output.py  save_delim\nwrite semicolon-delimited CSV]
     FMT -- ibex --> SI[output.py  save_ibex\nwrite Ibex Maze JS tuples]
-    SD --> PC{apply_postcase?\nauto-detect or explicit param}
-    PC -- Yes --> FIX[fix_output_casing.py\nnormalize German noun casing in output file]
-    PC -- No --> DONE[Done]
-    FIX --> DONE
+    SD --> DONE[Done]
     SI --> DONE
 ```

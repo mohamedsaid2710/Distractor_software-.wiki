@@ -154,7 +154,7 @@ flowchart TD
 
 | Key | Type | Required | Default if Omitted | Used In | What It Controls |
 |---|---|---|---|---|---|
-| `apply_postcase` | bool / omitted | no | auto-detect | `main.py`, `sentence_set.py` | Enables/disables casing normalization pass (auto-on for German-like configs if omitted). |
+| `apply_postcase` | bool / omitted | no | auto-detect | `sentence_set.py` | Enables/disables in-memory casing normalization during distractor assembly (auto-on for German-like configs if omitted). |
 
 ## 4. Detailed Parameter Notes (tuning behavior)
 
@@ -302,7 +302,7 @@ flowchart TD
 
 ### `apply_postcase`
 
-- Controls post-generation casing normalization.
+- Controls in-memory casing normalization during distractor assembly in `sentence_set.py`.
 - If omitted, auto-detection enables it for German-like configs.
 - Set explicitly to lock behavior:
   - `True`: always apply.
