@@ -141,7 +141,7 @@ flowchart TD
 | Key | Type | Required | Default if Omitted | Used In | What It Controls |
 |---|---|---|---|---|---|
 | `dictionary_loc` | module string | no | `"wordfreq_distractor"` | `main.py` | Module path for dictionary implementation. |
-| `dictionary_class` | class string | no | `"wordfreq_English_dict"` | `main.py` | Dictionary class inside `dictionary_loc`. |
+| `dictionary_class` | class string | no | `"wordfreq_English_zipf_dict"` | `main.py` | Dictionary class inside `dictionary_loc`. |
 | `threshold_loc` | module string | no | `"wordfreq_distractor"` | `main.py` | Module path for threshold function. |
 | `threshold_name` | function string | no | `"get_thresholds_en"` | `main.py` | Threshold function name. |
 | `model_loc` | module string | no | `"models.english_code.model"` | `main.py`, `assess_output.py` | Module path for model adapter class. |
@@ -284,7 +284,7 @@ flowchart TD
 
 - Choose candidate dictionary backend.
 - Normally:
-  - English: `wordfreq_English_zipf_dict` (recommended) or `wordfreq_English_dict` (legacy)
+  - English: `wordfreq_English_zipf_dict`
   - German: `wordfreq_German_zipf_dict`
   - Arabic: `wordfreq_Arabic_zipf_dict`
 
@@ -293,7 +293,7 @@ flowchart TD
 - Choose threshold function for length/frequency windowing.
 - Normally:
   - English: `get_thresholds_en`
-  - German: `get_thresholds`
+  - German: `get_thresholds_de`
   - Arabic: `get_thresholds_ar`
 
 ### `model_loc`, `model_class`
@@ -366,7 +366,7 @@ num_to_test: 200
 dictionary_loc: "wordfreq_distractor"
 dictionary_class: "wordfreq_German_zipf_dict"
 threshold_loc: "wordfreq_distractor"
-threshold_name: "get_thresholds"
+threshold_name: "get_thresholds_de"
 model_loc: "models.german_code.model"
 model_class: "GermanScorer"
 hf_model_name: "dbmdz/german-gpt2"
@@ -409,7 +409,7 @@ num_to_test: 120
 dictionary_loc: "wordfreq_distractor"
 dictionary_class: "wordfreq_German_zipf_dict"
 threshold_loc: "wordfreq_distractor"
-threshold_name: "get_thresholds"
+threshold_name: "get_thresholds_de"
 model_loc: "models.german_code.model"
 model_class: "GermanScorer"
 hf_model_name: "dbmdz/german-gpt2"
