@@ -8,7 +8,7 @@ Five files, one exclusion list. Follow the steps below — every code block is c
 | Requirement | How to check |
 |---|---|
 | A **causal (GPT-2 style)** model on Hugging Face | Masked models (BERT, RoBERTa) will **not** work |
-| Language supported by [`wordfreq`](https://github.com/rspeer/wordfreq) | `python -c "import wordfreq; print(wordfreq.available_languages())"` |
+| Language supported by [`wordfreq`](https://github.com/rspeer/wordfreq) | `python -c "import wordfreq; print(list(wordfreq.available_languages()))"` |
 
 ---
 
