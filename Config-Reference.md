@@ -115,6 +115,7 @@ flowchart TD
 | `absolute_threshold_only` | bool | no | `False` | `sentence_set.py` | Mode A only: use `min_abs` alone for threshold. |
 | `match_surprisal` | bool | no | `False` | `sentence_set.py` | Mode A optional branch: choose candidate whose mean surprisal is closest to target mean surprisal. |
 | `max_repeat` | int | no | `0` | `main.py`, `limit_repeats.py` | Global reuse cap for distractor forms across all items (`0` disables cap). |
+| `allow_banned_fallback` | bool | no | `False` | `sentence_set.py` | If `True`, final fallback may reuse words that already reached `max_repeat` (legacy behavior). |
 | `early_position_boost` | float | no | `0` | `sentence_set.py` | Extra surprisal added to thresholds for early sentence positions (positions 1 through `early_position_count`). Addresses the known issue of plausible distractors at the start of sentences where the LM has little context. |
 | `early_position_count` | int | no | `2` | `sentence_set.py` | Number of word positions (after the placeholder) that receive the `early_position_boost`. |
 
@@ -202,6 +203,13 @@ flowchart TD
 - `0`: unlimited reuse (no cap).
 - `1`: a distractor is banned after first use.
 - Higher values: allow more reuse and reduce pool pressure.
+- Enforced strictly by default, including fallback stages.
+
+### `allow_banned_fallback`
+
+- `False` (default): fallback stages still respect `max_repeat`.
+- `True`: fallback may reuse banned distractors as a last resort.
+- Use only if strict repeat caps make generation fail too often.
 
 ### `early_position_boost`
 
