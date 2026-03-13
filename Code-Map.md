@@ -63,3 +63,13 @@ flowchart TD
     SD --> DONE[Done]
     SI --> DONE
 ```
+
+### Note On Repeated Distractors Within An Item Set
+
+Within a single item ID, distractors are selected per label and then reused across all sentence variants in that set:
+
+- Labels are built once per set in `Sentence_Set.make_labels`.
+- Distractors are chosen once per label in `Sentence_Set.do_distractors`.
+- The chosen distractor is copied to each sentence sharing that label.
+
+This is why the 4 condition rows for the same item ID usually show the same distractor sequence.
