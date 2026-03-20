@@ -179,6 +179,7 @@ flowchart TD
 - Higher value: better chance to find strong distractors, slower runtime.
 - Lower value: faster runtime, higher risk of weak/fallback picks.
 - Primary runtime lever in both modes.
+- **Important Runtime Safety Limit:** If the system is completely unable to find enough natural candidates and falls back into the "emergency pool", it completely overrides `num_to_test` and hardcaps at a maximum of `800` words per token. This is an intentional hardcoded safety net to prevent the GPT-2 scoring engine from processing thousands of words endlessly, preventing your computer or cluster from freezing/crashing.
 
 ### `force_max_surprisal`
 
