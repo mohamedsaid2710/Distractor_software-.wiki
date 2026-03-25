@@ -23,7 +23,7 @@ Based on the original [Maze repository](https://github.com/vboyce/Maze) by Victo
 - **Length matching** — distractors match target word length
 - **Frequency filtering** — Zipf-based dictionaries with configurable `min_zipf` and `min_word_len`
 - **Proper-noun filtering** — `exclude_propn_candidates` uses spaCy POS tags (English and German)
-- **German noun casing** — automatic post-processing capitalizes German nouns via spaCy
+- **German noun casing** — automatic post-processing capitalizes German nouns via spaCy; alternatively, `match_target_case` mirrors the target word's capitalization onto each distractor (bypassing POS-based casing)
 - **Arabic diacritics** — tashkeel stripped for consistent frequency lookups and matching
 - **Repeat control** — `max_repeat` limits reuse of the same distractor across items
 

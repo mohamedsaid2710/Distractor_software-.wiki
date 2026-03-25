@@ -151,11 +151,12 @@ flowchart TD
 | `device` | string | no | auto (`cuda` if available else `cpu`) | model adapters | Target compute device for scoring. |
 | `language` | string (`en`/`de`/`ar`) | no | auto-detected | `sentence_set.py` | Explicit language hint for casing behavior. |
 
-### 3.5 Casing/Post-Processing Key
+### 3.5 Casing/Post-Processing Keys
 
 | Key | Type | Required | Default if Omitted | Used In | What It Controls |
 |---|---|---|---|---|---|
-| `apply_postcase` | bool / omitted | no | auto-detect | `sentence_set.py` | Enables/disables in-memory casing normalization during distractor assembly (auto-on for German-like configs if omitted). |
+| `apply_postcase` | bool / omitted | no | auto-detect | `sentence_set.py` | Enables/disables in-memory casing normalization during distractor assembly (auto-on for German-like configs if omitted). Bypassed automatically when `match_target_case` is `True`. |
+| `match_target_case` | bool | no | `False` | `sentence_set.py` | If `True`, each distractor is re-cased to match the target word's pattern (see notes below). Overrides `apply_postcase` noun logic. |
 
 ## 4. Detailed Parameter Notes (tuning behavior)
 
@@ -333,6 +334,18 @@ flowchart TD
 - Set explicitly to lock behavior:
   - `True`: always apply.
   - `False`: never apply.
+- **Automatically bypassed when `match_target_case: True`.**
+
+### `match_target_case`
+
+- If `True`, each distractor's casing is copied from its corresponding target word:
+  - Target is ALL CAPS → distractor becomes ALL CAPS.
+  - Target starts with Uppercase (Titlecase) → distractor becomes Titlecase.
+  - Target is lowercase → distractor becomes lowercase.
+- When enabled, `apply_postcase` spaCy noun logic is skipped entirely — casing is driven by the target, not the distractor's POS.
+- Also disables the noun-based Titlecasing applied inside `choose_distractor` when returning early.
+- **Use case:** German Maze experiments where you want participants to have no capitalization cue about which word is the target vs the distractor. Every distractor will match its target's visual casing.
+- Default is `False`; original behavior (POS-based German noun capitalization) is preserved.
 
 ## 5. Practical Tuning Order
 
@@ -402,6 +415,7 @@ exclude_propn_candidates: True
 first_token_placeholder: True
 enforce_length_match: True
 apply_postcase: True
+match_target_case: False
 ```
 
 ### 6.2 German Mode A (faster, threshold-first)
@@ -445,6 +459,7 @@ exclude_propn_candidates: True
 first_token_placeholder: True
 enforce_length_match: True
 apply_postcase: True
+match_target_case: False
 ```
 
 ### 6.3 English Baseline (stable default)
