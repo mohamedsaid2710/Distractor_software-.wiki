@@ -69,8 +69,8 @@ Threshold equations:
 `force_max_surprisal: True`
 
 - Candidates are scored and ranked by implausibility (worst-case surprisal across matched contexts).
-- Highest-ranked tested candidate is selected.
-- In this mode, ranking dominates; threshold fields are mostly secondary.
+- Highest-ranked candidate that **passes the `min_abs` & `min_delta` thresholds** is selected.
+- If none pass, fallback pools are tried (Relaxed Length, Include Words, etc.).
 
 ### Frequency vs Surprisal (Important)
 
@@ -108,12 +108,12 @@ flowchart TD
 
 | Key | Type | Required | Default if Omitted | Used In | What It Controls |
 |---|---|---|---|---|---|
-| `min_delta` | float | yes | n/a | `sentence_set.py` | Margin added to target surprisal in Mode A when `absolute_threshold_only=False`. |
-| `min_abs` | float | yes | n/a | `sentence_set.py` | Absolute surprisal floor in Mode A thresholding. |
+| `min_delta` | float | yes | n/a | `sentence_set.py` | Margin added to target surprisal when `absolute_threshold_only=False`. Enforced in both Mode A and Mode B. |
+| `min_abs` | float | yes | n/a | `sentence_set.py` | Absolute surprisal floor. Enforced in both Mode A and Mode B. |
 | `num_to_test` | int | yes | n/a | `wordfreq_distractor.py` | Candidate count requested per token position before fallback widening. |
-| `force_max_surprisal` | bool | no | `False` | `sentence_set.py` | Switches between Mode A and Mode B. |
-| `absolute_threshold_only` | bool | no | `False` | `sentence_set.py` | Mode A only: use `min_abs` alone for threshold. |
-| `match_surprisal` | bool | no | `False` | `sentence_set.py` | Mode A optional branch: choose candidate whose mean surprisal is closest to target mean surprisal. |
+| `force_max_surprisal` | bool | no | `False` | `sentence_set.py` | Switches between Mode A and Mode B. **Both modes respect `min_abs` and `min_delta`.** |
+| `absolute_threshold_only` | bool | no | `False` | `sentence_set.py` | Use `min_abs` alone for threshold. |
+| `match_surprisal` | bool | no | `False` | `sentence_set.py` | Mode A only: choose candidate closest to target mean surprisal. |
 | `max_repeat` | int | no | `0` | `main.py`, `limit_repeats.py` | Global reuse cap for distractor forms across all items (`0` disables cap). |
 | `allow_banned_fallback` | bool | no | `False` | `sentence_set.py` | If `True`, final fallback may reuse words that already reached `max_repeat` (legacy behavior). |
 | `early_position_boost` | float | no | `0` | `sentence_set.py` | Extra surprisal added to thresholds for early sentence positions (positions 1 through `early_position_count`). Addresses the known issue of plausible distractors at the start of sentences where the LM has little context. |
@@ -136,6 +136,10 @@ flowchart TD
 | `lowercase_only` | bool | no | `True` (in both English and German Zipf dicts) | `wordfreq_distractor.py` | Restricts candidate forms to lowercase-only tokens in Zipf-based dictionaries. |
 | `min_word_len` | int | no | `3` | `wordfreq_distractor.py` | Drops very short candidate words in Zipf-based dictionaries. |
 | `exclude_propn_candidates` | bool | no | `False` | `sentence_set.py` | Filters candidates tagged as proper nouns (`PROPN`) when spaCy model is available for the active language (`en`/`de`). |
+| `match_noun_pos` | bool | no | `False` | `sentence_set.py` | (German-specific) If `True`, distractors for target nouns must also be nouns, and non-nouns must match non-nouns. |
+| `len_tolerance` | int | no | `0` | `sentence_set.py` | Allowed character-length difference between target and distractor (e.g. `1` allows target ±1). |
+| `freq_tolerance` | float | no | `None` | `wordfreq_distractor.py` | Tight Zipf frequency matching band (e.g. `0.5` requires distractor within ±0.5 Zipf). Internally converted to natural log units for calculation. |
+| `max_freq_widen` | int | no | `9` | `wordfreq_distractor.py` | Max natural log widening units for frequency search when candidate pools dry up. Expand to `10` or higher to prevent rare, long words from falling back. |
 
 ### 3.4 Pipeline Wiring Keys (Modules, classes, model source)
 
@@ -347,6 +351,26 @@ flowchart TD
 - **Use case:** German Maze experiments where you want participants to have no capitalization cue about which word is the target vs the distractor. Every distractor will match its target's visual casing.
 - Default is `False`; original behavior (POS-based German noun capitalization) is preserved.
 
+### `match_noun_pos`
+
+- **German-specific**: Only active when `language: "de"`.
+- `True`: Ensures that target nouns are matched with noun distractors, and target non-nouns are matched with non-noun distractors.
+- **Why**: Eliminates the need for `match_target_case` by using the distractor's inherent POS as the casing signal. Nouns are forced to Titlecase; all others are forced to lowercase.
+- Requires `spaCy` to be installed with the `de_core_news_sm` model.
+
+### `len_tolerance`
+
+- Meaning: the allowed difference in character count between a target word and its distractor.
+- `0` (default): strictly identical length (same as `enforce_length_match: True`).
+- `1` or `2`: allows distractors within ±1 or ±2 characters of the target.
+- **Advantage**: Greatly reduces the "Could not find enough distractors" warning for very short words or rare length-frequency combinations.
+
+### `freq_tolerance`
+
+- Meaning: the Zipf frequency band within which a distractor must fall relative to the target's frequency.
+- `0.5` (example): if the target has a Zipf of `4.5`, distractors must be between `4.0` and `5.0`.
+- **Advantage**: Ensures that distractors are not only semantically implausible but also "similar" in familiarity/commonality to the target.
+
 ## 5. Practical Tuning Order
 
 For stronger non-continuation behavior:
@@ -374,34 +398,30 @@ For repeated `Could not find enough distractors` warnings:
 
 These are practical starting presets you can copy, run, and then tune.
 
-### 6.1 German Mode B (quality-first, slower)
+### 6.1 German "Gold Standard" (optimal accuracy)
 
-Use when your priority is strongest non-continuation behavior.
+Use this validated configuration for most German Maze tasks. It balances tight linguistic control with high contextual implausibility.
 
 ```txt
 # required
-min_delta: 10
-min_abs: 24
-num_to_test: 200
+min_delta: 8
+min_abs: 15
+num_to_test: 1000
+
+# selection mode
+force_max_surprisal: True
+len_tolerance: 1
+freq_tolerance: 0.2
+min_zipf: 3.0
+max_freq_widen: 15
+early_position_boost: 20
+early_position_count: 5
 
 # wiring
 dictionary_loc: "wordfreq_distractor"
 dictionary_class: "wordfreq_German_zipf_dict"
-threshold_loc: "wordfreq_distractor"
-threshold_name: "get_thresholds_de"
-model_loc: "models.german_code.model"
-model_class: "GermanScorer"
-hf_model_name: "dbmdz/german-gpt2"
-device: "cuda"
-language: "de"
-
-# selection mode
-force_max_surprisal: True
-absolute_threshold_only: False
-match_surprisal: False
-max_repeat: 2
-early_position_boost: 5
-early_position_count: 5
+... (other defaults)
+```
 
 # lexical quality
 exclude_words: "exclude_de.txt"

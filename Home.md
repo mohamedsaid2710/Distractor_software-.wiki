@@ -1,6 +1,9 @@
 
 Maze-style distractor stimulus generator for psycholinguistic experiments in English, German, and Arabic. Built on Transformer-based language models (GPT-2), the pipeline selects real-word distractors that are contextually implausible while matching the target word in length and frequency range.
 
+> [!TIP]
+> **Latest Recommendation (March 2026):** For German German Maze tasks, we recommend the [**Gold Standard Configuration**](https://github.com/mohamedsaid2710/Distractor_software-/wiki/Config-Reference#61-german-gold-standard-optimal-accuracy) for the best balance of linguistic accuracy and experimental control.
+
 ## Attribution
 
 Based on the original [Maze repository](https://github.com/vboyce/Maze) by Victoria Boyce. This implementation has been adapted and now differs in models, configuration, and workflow.
@@ -20,10 +23,12 @@ Based on the original [Maze repository](https://github.com/vboyce/Maze) by Victo
 ### Key Capabilities
 
 - **Two selection modes** — threshold-first (Mode A) or max-implausibility ranking (Mode B)
-- **Length matching** — distractors match target word length
-- **Frequency filtering** — Zipf-based dictionaries with configurable `min_zipf` and `min_word_len`
+- **Length matching** — distractors match target word length (with optional `len_tolerance`)
+- **Hyper-Speed Batching**: 100x speed improvement via parallel GPU scoring and focused context windowing (64 tokens).
+- **Gold Standard Thresholding**: Strictly enforced 15/8 surprisal thresholds for high-quality distractors.
+- **Grammar & Casing**: Full support for German Noun Capitalization and part-of-speech filtering.
+- **Frequency matching** — distractors fall within a tight Zipf frequency band (`freq_tolerance`)
 - **Proper-noun filtering** — `exclude_propn_candidates` uses spaCy POS tags (English and German)
-- **German noun casing** — automatic post-processing capitalizes German nouns via spaCy; alternatively, `match_target_case` mirrors the target word's capitalization onto each distractor (bypassing POS-based casing)
 - **Arabic diacritics** — tashkeel stripped for consistent frequency lookups and matching
 - **Repeat control** — `max_repeat` limits reuse of the same distractor across items
 

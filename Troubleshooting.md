@@ -146,3 +146,15 @@ If you run into issues not covered here, open a repository issue with:
 - command used
 - params file used
 - full error output
+
+## Very Long / Rare Words Output the "Wort" Fallback
+
+If you see structural fallbacks like `Wort` explicitly injected into your output instead of real distractors, it means your candidate dictionary completely dried up for that specific token. This almost exclusively happens with very long or very rare words.
+
+**The Cause:**
+The generator tries to search near the Zipf frequency of the target word. A very rare word like "Schachturnier" might have a Zipf frequency of ~0 to 2. However, if your dictionary is restricted to common words (`min_zipf: 2.5`), the generator physically cannot find any candidates. It will attempt to "widen" its search upward, but if it doesn't broaden the net enough, it fails and inserts a fallback. 
+
+**The Fix:**
+Ensure your `max_freq_widen` parameter is set high enough to reach the `min_zipf` boundary.
+Remember that `max_freq_widen` computes its jumps using **Natural Logarithmic units**, not Zipf values!
+If your `min_zipf` is high (e.g. `2.5` or `3.0`), set `max_freq_widen` to `10` or `12` so the generator can successfully climb the frequency distribution until it hits valid dictionary territory.
