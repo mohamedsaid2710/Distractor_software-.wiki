@@ -1,9 +1,6 @@
 
 Maze-style distractor stimulus generator for psycholinguistic experiments in English, German, and Arabic. Built on Transformer-based language models (GPT-2), the pipeline selects real-word distractors that are contextually implausible while matching the target word in length and frequency range.
 
-> [!TIP]
-> **Latest Recommendation (March 2026):** For German German Maze tasks, we recommend the [**Gold Standard Configuration**](https://github.com/mohamedsaid2710/Distractor_software-/wiki/Config-Reference#61-german-gold-standard-optimal-accuracy) for the best balance of linguistic accuracy and experimental control.
-
 ## Attribution
 
 Based on the original [Maze repository](https://github.com/vboyce/Maze) by Victoria Boyce. This implementation has been adapted and now differs in models, configuration, and workflow.
