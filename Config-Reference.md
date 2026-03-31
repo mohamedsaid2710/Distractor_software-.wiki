@@ -133,6 +133,7 @@ flowchart TD
 | `exclude_words` | path string | no | `"exclude_en.txt"` | `wordfreq_distractor.py` | Denylist file (one token per line). |
 | `include_words` | path string / `None` | no | `None` | `wordfreq_distractor.py`, `sentence_set.py` | Optional whitelist source for dictionary build; also exact-length fallback pool during selection. |
 | `min_zipf` | float | no | class-dependent (`3.0` in both Zipf dicts) | `wordfreq_distractor.py` | Minimum frequency floor for Zipf-based dictionaries (`wordfreq_English_zipf_dict`, `wordfreq_German_zipf_dict`). |
+| `short_word_min_zipf` | float | no | `3.5` | `wordfreq_distractor.py` | (German-specific) Strict frequency floor specifically enforced on words shorter than 5 characters. Blocks garbage acronyms regardless of `min_zipf`. |
 | `lowercase_only` | bool | no | `True` (in both English and German Zipf dicts) | `wordfreq_distractor.py` | Restricts candidate forms to lowercase-only tokens in Zipf-based dictionaries. |
 | `min_word_len` | int | no | `3` | `wordfreq_distractor.py` | Drops very short candidate words in Zipf-based dictionaries. |
 | `exclude_propn_candidates` | bool | no | `False` | `sentence_set.py` | Filters candidates tagged as proper nouns (`PROPN`) when spaCy model is available for the active language (`en`/`de`). |
@@ -356,6 +357,7 @@ flowchart TD
 - **German-specific**: Only active when `language: "de"`.
 - `True`: Ensures that target nouns are matched with noun distractors, and target non-nouns are matched with non-noun distractors.
 - **Why**: Eliminates the need for `match_target_case` by using the distractor's inherent POS as the casing signal. Nouns are forced to Titlecase; all others are forced to lowercase.
+- **Accuracy**: Uses a grammatically-neutral contextual frame (`"Das <Word> ist hier"`) to force SpaCy to evaluate the word's true POS, bypassing the "Isolated Capitalization" bug where adjectives map to nouns.
 - Requires `spaCy` to be installed with the `de_core_news_sm` model.
 
 ### `len_tolerance`
