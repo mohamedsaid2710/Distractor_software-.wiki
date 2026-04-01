@@ -48,9 +48,16 @@ The scoring path in this project is PyTorch-based.
 
 ## German Post-Casing Does Not Apply
 
-Install a German spaCy model:
+Install a German spaCy model (large recommended for best POS accuracy):
 
 ```bash
+# Recommended: large model (~500MB, ~96% accuracy)
+python -m spacy download de_core_news_lg
+
+# OR medium model (~100MB, ~94% accuracy)
+python -m spacy download de_core_news_md
+
+# OR small model (~15MB, ~91% accuracy)
 python -m spacy download de_core_news_sm
 ```
 
@@ -60,11 +67,11 @@ Also ensure `apply_postcase` is enabled for your German run if desired.
 
 `exclude_propn_candidates` uses spaCy POS tags for the active language.
 
-Install the language model that matches your params:
+Install the language model that matches your params (large models recommended for best accuracy):
 
 ```bash
 python -m spacy download en_core_web_sm
-python -m spacy download de_core_news_sm
+python -m spacy download de_core_news_lg  # or de_core_news_md/sm
 ```
 
 Then confirm:

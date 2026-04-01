@@ -355,8 +355,12 @@ flowchart TD
 
 - **German-specific**: Only active when `language: "de"`.
 - `True`: Ensures that target nouns are matched with noun distractors, and target non-nouns are matched with non-noun distractors.
-- **Accuracy**: Uses a grammatically-neutral contextual frame (`"Das <Word> ist hier"`) to force SpaCy to evaluate the word's true POS, bypassing the "Isolated Capitalization" bug where adjectives map to nouns.
-- Requires `spaCy` to be installed with the `de_core_news_sm` model.
+- **Accuracy**: Uses contextual framing with dual-context POS detection:
+  1. Adjective context: `"Die <word> Sachen sind gut"` to detect adjectives accurately
+  2. Noun context: `"Das <word> ist hier"` to verify nouns
+  - This approach correctly identifies inflected adjectives (e.g., "fränkischen", "württembergischen") that would otherwise be misclassified
+- **Model recommendation**: Works best with `de_core_news_lg` (~96% POS accuracy) or `de_core_news_md`. The small model (`de_core_news_sm`) has lower accuracy on inflected forms.
+- Requires `spaCy` to be installed with a German model (see `requirements.txt`).
 
 ### `len_tolerance`
 
