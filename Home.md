@@ -9,7 +9,7 @@ Based on the original [Maze repository](https://github.com/vboyce/Maze) by Victo
 
 | Feature | Details |
 |---------|---------|
-| **Languages** | English (`gpt2-medium`), German (`dbmdz/german-gpt2`), Arabic (`aragpt2-medium`) |
+| **Languages** | English (`gpt2-medium`), German (`benjamin/gerpt2`), Arabic (`aragpt2-medium`) |
 | **Output formats** | `delim` (semicolon table) and `ibex` (PCIbex-ready lines) |
 | **CLI entry point** | `distract.py` |
 | **Model source** | Hugging Face hub (online) or local directories (offline) |
@@ -34,7 +34,7 @@ Based on the original [Maze repository](https://github.com/vboyce/Maze) by Victo
 | Language | Model | Default Params |
 |----------|-------|----------------|
 | English | `openai-community/gpt2-medium` | `params_en.txt` |
-| German | `dbmdz/german-gpt2` | `params_de.txt` |
+| German | `benjamin/gerpt2` | `params_de.txt` |
 | Arabic | `aubmindlab/aragpt2-medium` | `params_ar.txt` |
 
 ## Getting Started
@@ -70,7 +70,7 @@ python assess_output.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt -
 python download_model.py --all
 ```
 
-Then set `hf_model_name` in your params file to the local path (e.g., `models/dbmdz-german-gpt2`).
+Then set `hf_model_name` in your params file to the local path (e.g., `models/benjamin-gerpt2`).
 
 ## Wiki Pages
 

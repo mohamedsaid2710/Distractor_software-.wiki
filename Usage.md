@@ -30,7 +30,7 @@ python download_model.py --all
 Local model directories:
 
 - English: `models/openai-community-gpt2-medium`
-- German: `models/dbmdz-german-gpt2`
+- German: `models/benjamin-gerpt2`
 - Arabic: `models/aubmindlab-aragpt2-medium`
 
 Set `hf_model_name` in params to one of those local paths for offline runs.

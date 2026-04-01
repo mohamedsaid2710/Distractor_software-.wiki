@@ -319,8 +319,9 @@ flowchart TD
 ### `hf_model_name`
 
 - Hugging Face hub ID or local model path.
-- Online ID example: `dbmdz/german-gpt2`.
-- Offline path example: `models/dbmdz-german-gpt2`.
+- **Tip: You can easily swap models** without changing any Python code by simply updating this value! For example, you can switch from a social media model to a Wikipedia-based one.
+- Online ID example: `benjamin/gerpt2`.
+- Offline path example: `models/benjamin-gerpt2`.
 
 ### `device`
 
@@ -457,7 +458,7 @@ threshold_loc: "wordfreq_distractor"
 threshold_name: "get_thresholds_de"
 model_loc: "models.german_code.model"
 model_class: "GermanScorer"
-hf_model_name: "dbmdz/german-gpt2"
+hf_model_name: "benjamin/gerpt2"
 device: "cuda"
 language: "de"
 

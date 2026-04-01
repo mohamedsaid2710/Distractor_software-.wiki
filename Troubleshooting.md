@@ -32,7 +32,7 @@ hf_model_name: "models/openai-community-gpt2-medium"
 For German offline mode, set in `params_de.txt`:
 
 ```txt
-hf_model_name: "models/dbmdz-german-gpt2"
+hf_model_name: "models/benjamin-gerpt2"
 ```
 
 For Arabic offline mode, set in `params_ar.txt`:
