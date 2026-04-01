@@ -389,7 +389,7 @@ flowchart TD
 - **Performance impact**: 
   - Model loads in ~30-60 seconds on first sentence
   - Adds ~10-30% processing time per sentence
-  - Uses batch vectorization for efficiency (256 candidates/batch)
+  - Uses batch vectorization for efficiency (size configurable via `batch_size`)
 - **When to use**: When you want the highest-quality distractors and have sufficient compute resources (e.g., Colab Plus T4 runtime)
 - **When to skip**: For rapid prototyping, limited RAM (<8GB), or when surprisal-only distractors are sufficient
 
