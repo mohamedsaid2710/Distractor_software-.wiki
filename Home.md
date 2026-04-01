@@ -23,6 +23,7 @@ Based on the original [Maze repository](https://github.com/vboyce/Maze) by Victo
 - **Length matching** — distractors match target word length (with optional `len_tolerance`)
 - **Hyper-Speed Batching**: 100x speed improvement via parallel GPU scoring and focused context windowing (64 tokens).
 - **Gold Standard Thresholding**: Strictly enforced 15/8 surprisal thresholds for high-quality distractors.
+- **Semantic dissimilarity filtering**: Optional fastText embeddings ensure distractors come from unrelated semantic domains, improving distractor quality by rejecting near-synonyms and semantic neighbors.
 - **Grammar & Casing**: Full support for German Noun Capitalization and part-of-speech filtering.
 - **Frequency matching** — distractors fall within a tight Zipf frequency band (`freq_tolerance`)
 - **Proper-noun filtering** — `exclude_propn_candidates` uses spaCy POS tags (English and German)

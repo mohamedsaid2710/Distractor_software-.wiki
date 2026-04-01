@@ -141,6 +141,8 @@ flowchart TD
 | `len_tolerance` | int | no | `0` | `sentence_set.py` | Allowed character-length difference between target and distractor (e.g. `1` allows target ±1). |
 | `freq_tolerance` | float | no | `None` | `wordfreq_distractor.py` | Tight Zipf frequency matching band (e.g. `0.5` requires distractor within ±0.5 Zipf). Internally converted to natural log units for calculation. |
 | `max_freq_widen` | int | no | `9` | `wordfreq_distractor.py` | Max natural log widening units for frequency search when candidate pools dry up. Expand to `10` or higher to prevent rare, long words from falling back. |
+| `semantic_filter` | bool | no | `False` | `sentence_set.py` | Enables semantic dissimilarity filtering using fastText embeddings. Rejects candidates too similar to target word. |
+| `semantic_threshold` | float | no | `0.35` | `semantic_filter.py` | Maximum cosine similarity allowed between target and distractor (0-1 scale). Lower = stricter filtering. Requires `semantic_filter: True`. |
 
 ### 3.4 Pipeline Wiring Keys (Modules, classes, model source)
 
@@ -160,8 +162,6 @@ flowchart TD
 
 | Key | Type | Required | Default if Omitted | Used In | What It Controls |
 |---|---|---|---|---|---|
-| `apply_postcase` | bool / omitted | no | auto-detect | `sentence_set.py` | Enables/disables in-memory casing normalization during distractor assembly (auto-on for German-like configs if omitted). Bypassed automatically when `match_target_case` is `True`. |
-| `match_target_case` | bool | no | `False` | `sentence_set.py` | If `True`, each distractor is re-cased to match the target word's pattern (see notes below). Overrides `apply_postcase` noun logic. |
 
 ## 4. Detailed Parameter Notes (tuning behavior)
 
@@ -340,9 +340,7 @@ flowchart TD
 - Set explicitly to lock behavior:
   - `True`: always apply.
   - `False`: never apply.
-- **Automatically bypassed when `match_target_case: True`.**
 
-### `match_target_case`
 
 - If `True`, each distractor's casing is copied from its corresponding target word:
   - Target is ALL CAPS → distractor becomes ALL CAPS.
@@ -357,7 +355,6 @@ flowchart TD
 
 - **German-specific**: Only active when `language: "de"`.
 - `True`: Ensures that target nouns are matched with noun distractors, and target non-nouns are matched with non-noun distractors.
-- **Why**: Eliminates the need for `match_target_case` by using the distractor's inherent POS as the casing signal. Nouns are forced to Titlecase; all others are forced to lowercase.
 - **Accuracy**: Uses a grammatically-neutral contextual frame (`"Das <Word> ist hier"`) to force SpaCy to evaluate the word's true POS, bypassing the "Isolated Capitalization" bug where adjectives map to nouns.
 - Requires `spaCy` to be installed with the `de_core_news_sm` model.
 
@@ -374,6 +371,37 @@ flowchart TD
 - `0.5` (example): if the target has a Zipf of `4.5`, distractors must be between `4.0` and `5.0`.
 - **Advantage**: Ensures that distractors are not only semantically implausible but also "similar" in familiarity/commonality to the target.
 
+### `semantic_filter`
+
+- **Experimental feature** using fastText word embeddings to improve distractor quality
+- `True`: Enables semantic dissimilarity filtering — rejects candidates that are semantically similar to the target word
+- `False` (default): Disabled — relies only on surprisal scoring
+- **How it works**: Computes cosine similarity between target and candidate word vectors; filters out candidates above `semantic_threshold`
+- **Example**: For German target "Musikerin" (musician), blocks near-synonyms like "Sängerin" (singer) but allows "Stoffwechsel" (metabolism)
+- **Requirements**: 
+  - Requires `fasttext` package (`pip install fasttext`)
+  - Downloads ~7GB language model per language on first use (cc.de.300.bin, cc.en.300.bin, cc.ar.300.bin)
+  - Recommended: 16GB+ RAM, run one language per session
+- **Performance impact**: 
+  - Model loads in ~30-60 seconds on first sentence
+  - Adds ~10-30% processing time per sentence
+  - Uses batch vectorization for efficiency (256 candidates/batch)
+- **When to use**: When you want the highest-quality distractors and have sufficient compute resources (e.g., Colab Plus T4 runtime)
+- **When to skip**: For rapid prototyping, limited RAM (<8GB), or when surprisal-only distractors are sufficient
+
+### `semantic_threshold`
+
+- Only active when `semantic_filter: True`
+- Meaning: maximum cosine similarity allowed between target and distractor word embeddings (0-1 scale)
+- `0.35` (default): balanced strictness — blocks obvious semantic neighbors while maintaining reasonable candidate pools
+- Lower values (e.g., `0.25`): stricter filtering, higher quality distractors, smaller candidate pools
+- Higher values (e.g., `0.50`): relaxed filtering, may allow some semantic overlap
+- **Auto-relaxation**: If filtering removes >90% of candidates, threshold automatically increases by +0.15 to prevent pool exhaustion
+- **Tuning guidance**: 
+  - Start with `0.35` for most experiments
+  - Lower to `0.30` if you notice semantic similarity issues in output
+  - Raise to `0.40` if you see frequent "could not find enough distractors" warnings
+
 ## 5. Practical Tuning Order
 
 For stronger non-continuation behavior:
@@ -389,6 +417,7 @@ For cleaner participant-facing words:
 3. Keep `min_word_len >= 3`.
 4. Expand `exclude_words`.
 5. Keep `exclude_propn_candidates: True` (for the active language if spaCy model is installed).
+6. Enable `semantic_filter: True` for highest-quality semantic dissimilarity (requires fastText and 16GB+ RAM).
 
 For repeated `Could not find enough distractors` warnings:
 
@@ -438,7 +467,6 @@ exclude_propn_candidates: True
 first_token_placeholder: True
 enforce_length_match: True
 apply_postcase: True
-match_target_case: False
 ```
 
 ### 6.2 German Mode A (faster, threshold-first)
@@ -482,7 +510,6 @@ exclude_propn_candidates: True
 first_token_placeholder: True
 enforce_length_match: True
 apply_postcase: True
-match_target_case: False
 ```
 
 ### 6.3 English Baseline (stable default)

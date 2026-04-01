@@ -35,6 +35,40 @@ Local model directories:
 
 Set `hf_model_name` in params to one of those local paths for offline runs.
 
+## 2.1 Optional Semantic Filtering Setup
+
+**Semantic filtering** uses fastText word embeddings to reject semantically similar candidates, improving distractor quality. This is **optional** and requires additional setup.
+
+**Requirements:**
+- 16GB+ RAM recommended (each language model is ~7GB)
+- ~30-60 second model load time on first sentence
+- Install fastText: `pip install fasttext`
+
+**Enable in params file:**
+```txt
+semantic_filter: True
+semantic_threshold: 0.35
+```
+
+**Model download (automatic):**
+- Models download automatically from fastText on first run
+- German: `cc.de.300.bin` (~7.2GB)
+- English: `cc.en.300.bin` (~7GB)  
+- Arabic: `cc.ar.300.bin` (~7GB)
+
+**Colab usage tip:**
+Process one language per runtime to avoid OOM errors. Restart between languages.
+
+**When to use:**
+- High-quality experiments requiring maximum semantic dissimilarity
+- Colab Plus/Pro runtimes with T4 GPU + High-RAM
+- When you notice semantic overlap in output (e.g., synonyms as distractors)
+
+**When to skip:**
+- Rapid prototyping or testing
+- Limited RAM environments (<8GB)
+- Surprisal-only filtering is sufficient for your use case
+
 ## 3. Generate Distractors
 
 Recommended workflow:
