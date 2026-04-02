@@ -52,7 +52,7 @@ flowchart TD
     BM --> LOOP[Loop over each Sentence_Set]
     LOOP --> DM[do_model\nLM forward pass, store hidden states and probs]
     DM --> DS[do_surprisals\ncompute per-token surprisal for real words]
-    DS --> ML[make_labels\ngroup tokens by label ID, run spaCy POS if available]
+    DS --> ML[make_labels\ngroup tokens by label ID, run Stanza/spaCy POS if available]
     ML --> DD[do_distractors\nposition 0: placeholder x or real word\npositions 1-N: choose_distractor per label]
     DD --> CL[clean_up\nfree prob distributions and label objects]
     CL --> MORE{More Sentence_Sets?}

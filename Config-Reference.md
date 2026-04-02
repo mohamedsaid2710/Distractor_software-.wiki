@@ -136,13 +136,13 @@ flowchart TD
 | `short_word_min_zipf` | float | no | `3.5` | `wordfreq_distractor.py` | (German-specific) Strict frequency floor specifically enforced on words shorter than 5 characters. Blocks garbage acronyms regardless of `min_zipf`. |
 | `lowercase_only` | bool | no | `True` (in both English and German Zipf dicts) | `wordfreq_distractor.py` | Restricts candidate forms to lowercase-only tokens in Zipf-based dictionaries. |
 | `min_word_len` | int | no | `3` | `wordfreq_distractor.py` | Drops very short candidate words in Zipf-based dictionaries. |
-| `exclude_propn_candidates` | bool | no | `False` | `sentence_set.py` | Filters candidates tagged as proper nouns (`PROPN`) when spaCy model is available for the active language (`en`/`de`). |
-| `match_noun_pos` | bool | no | `False` | `sentence_set.py` | (German-specific) If `True`, distractors for target nouns must also be nouns, and non-nouns must match non-nouns. |
+| `exclude_propn_candidates` | bool | no | `False` | `sentence_set.py` | Filters candidates tagged as proper nouns (`PROPN`) when a POS tagger (Stanza/spaCy/Farasa) is available. |
+| `match_noun_pos` | bool | no | `False` | `sentence_set.py` | If `True`, distractors are matched to the target word's POS class (Nouns must match Nouns, Verbs to Verbs, etc.). |
 | `len_tolerance` | int | no | `0` | `sentence_set.py` | Allowed character-length difference between target and distractor (e.g. `1` allows target ±1). |
 | `freq_tolerance` | float | no | `None` | `wordfreq_distractor.py` | Tight Zipf frequency matching band (e.g. `0.5` requires distractor within ±0.5 Zipf). Internally converted to natural log units for calculation. |
 | `max_freq_widen` | int | no | `9` | `wordfreq_distractor.py` | Max natural log widening units for frequency search when candidate pools dry up. Expand to `10` or higher to prevent rare, long words from falling back. |
 | `semantic_filter` | bool | no | `False` | `sentence_set.py` | Enables semantic dissimilarity filtering using fastText embeddings. Rejects candidates too similar to target word. |
-| `semantic_threshold` | float | no | `0.35` | `semantic_filter.py` | Maximum cosine similarity allowed between target and distractor (0-1 scale). Lower = stricter filtering. Requires `semantic_filter: True`. |
+| `semantic_threshold` | float | no | `0.35` | `semantic_filter.py` | Maximum cosine similarity allowed between target and distractor (-1 to 1 scale). Lower = stricter filtering. Negative values seek exact opposites. Requires `semantic_filter: True`. |
 
 ### 3.4 Pipeline Wiring Keys (Modules, classes, model source)
 
@@ -264,7 +264,7 @@ flowchart TD
 > **German note:** All three languages (English, German, Arabic) use the `wordfreq`
 > Python library as their frequency source at runtime. German noun casing
 > (*Haus*, *Tisch*, *Liebe*) is handled in-memory by `apply_postcase` in
-> `sentence_set.py`, which uses spaCy POS tagging to detect nouns and
+> `sentence_set.py`, which uses Stanza POS tagging to detect nouns and
 > `.capitalize()` to restore the uppercase first letter. No external data
 > files are needed. The comprehensive `exclude_de.txt` filters out German
 > function words (determiners, pronouns, prepositions, auxiliaries, modals,
@@ -291,7 +291,7 @@ flowchart TD
 
 ### `exclude_propn_candidates`
 
-- Filters `PROPN` candidates during scoring when spaCy model is installed for the current language.
+- Filters `PROPN` candidates during scoring when Stanza/spaCy model is installed for the current language.
 - Improves quality by reducing names/places as distractors.
 - Slight runtime cost from POS checks.
 
@@ -346,21 +346,17 @@ flowchart TD
   - Target is ALL CAPS → distractor becomes ALL CAPS.
   - Target starts with Uppercase (Titlecase) → distractor becomes Titlecase.
   - Target is lowercase → distractor becomes lowercase.
-- When enabled, `apply_postcase` spaCy noun logic is skipped entirely — casing is driven by the target, not the distractor's POS.
+- When enabled, `apply_postcase` Stanza noun logic is skipped entirely — casing is driven by the target, not the distractor's POS.
 - Also disables the noun-based Titlecasing applied inside `choose_distractor` when returning early.
 - **Use case:** German Maze experiments where you want participants to have no capitalization cue about which word is the target vs the distractor. Every distractor will match its target's visual casing.
 - Default is `False`; original behavior (POS-based German noun capitalization) is preserved.
 
 ### `match_noun_pos`
 
-- **German-specific**: Only active when `language: "de"`.
-- `True`: Ensures that target nouns are matched with noun distractors, and target non-nouns are matched with non-noun distractors.
-- **Accuracy**: Uses contextual framing with dual-context POS detection:
-  1. Adjective context: `"Die <word> Sachen sind gut"` to detect adjectives accurately
-  2. Noun context: `"Das <word> ist hier"` to verify nouns
-  - This approach correctly identifies inflected adjectives (e.g., "fränkischen", "württembergischen") that would otherwise be misclassified
-- **Model recommendation**: Works best with `de_core_news_lg` (~96% POS accuracy) or `de_core_news_md`. The small model (`de_core_news_sm`) has lower accuracy on inflected forms.
-- Requires `spaCy` to be installed with a German model (see `requirements.txt`).
+- **Global toggle**: Active for any language where POS taggers are enabled (`en`, `de`, `ar`).
+- `True`: Ensures that target nouns are matched with noun distractors, adjectives to adjectives, etc. Forms a POS fallback cascade if an exact match is missing.
+- **Accuracy**: Uses **Stanford NLP (Stanza)** for highly precise morphological tagging of German words entirely in isolation, preventing contextual and formatting bias.
+- Requires `stanza` to be installed (see `requirements.txt`). This will automatically download the heavy neural models required for German upon first run.
 
 ### `len_tolerance`
 
@@ -396,11 +392,12 @@ flowchart TD
 ### `semantic_threshold`
 
 - Only active when `semantic_filter: True`
-- Meaning: maximum cosine similarity allowed between target and distractor word embeddings (0-1 scale)
+- Meaning: maximum cosine similarity allowed between target and distractor word embeddings (-1 to 1 scale)
 - `0.35` (default): balanced strictness — blocks obvious semantic neighbors while maintaining reasonable candidate pools
 - Lower values (e.g., `0.25`): stricter filtering, higher quality distractors, smaller candidate pools
 - Higher values (e.g., `0.50`): relaxed filtering, may allow some semantic overlap
-- **Auto-relaxation**: If filtering removes >90% of candidates, threshold automatically increases by +0.15 to prevent pool exhaustion
+- **Negative Values (Seeking Opposites):** You can set `semantic_threshold: -0.2` to try and hunt for true antonyms/opposites. However, note that true negative similarities are rare in high-dimensional space (opposites like "Hot" and "Cold" often share similar grammatical contexts and actually have positive cosine similarities).
+- **Auto-relaxation**: If filtering removes >90% of candidates (which is highly likely if using extreme negative bounds), the script's safety logic will artificially start raising the threshold back up (+0.15 per cycle) to prevent the candidate pool from drying up entirely.
 - **Tuning guidance**: 
   - Start with `0.35` for most experiments
   - Lower to `0.30` if you notice semantic similarity issues in output
@@ -420,7 +417,7 @@ For cleaner participant-facing words:
 2. Keep `lowercase_only: True`.
 3. Keep `min_word_len >= 3`.
 4. Expand `exclude_words`.
-5. Keep `exclude_propn_candidates: True` (for the active language if spaCy model is installed).
+5. Keep `exclude_propn_candidates: True` (for the active language if an NLP model is installed).
 6. Enable `semantic_filter: True` for highest-quality semantic dissimilarity (requires fastText and 16GB+ RAM).
 
 For repeated `Could not find enough distractors` warnings:

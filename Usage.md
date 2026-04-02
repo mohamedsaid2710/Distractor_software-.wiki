@@ -83,7 +83,7 @@ Notes:
 - `params_de.txt` is configured for `wordfreq_German_zipf_dict`.
 - `params_ar.txt` is configured for `wordfreq_Arabic_zipf_dict`.
 - Keep `language`: `"en"`, `"de"`, or `"ar"`.
-*   **`batch_size`**: The system now defaults to **256** for parallel scoring and SpaCy POS tagging. Adjust up (e.g., 1024) for high-RAM environments.
+*   **`batch_size`**: The system defaults batch-scoring sizes (like 1024) for parallel generation and NLP taggers (Stanza/spaCy/Farasa). Adjust up for high-VRAM environments.
 *   **`MAX_CONTEXT`**: (Internal) The system uses a **64-token window** for "Hyper-Speed" performance.
 ) when you rely on language-aware POS filtering (`exclude_propn_candidates`).
 

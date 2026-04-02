@@ -48,30 +48,23 @@ The scoring path in this project is PyTorch-based.
 
 ## German Post-Casing Does Not Apply
 
-Install a German spaCy model (large recommended for best POS accuracy):
+Install the Stanza neural NLP pipeline (it downloads automatically when you run the script, but if it fails, install it via pip):
 
 ```bash
-# Recommended: large model (~500MB, ~96% accuracy)
-python -m spacy download de_core_news_lg
-
-# OR medium model (~100MB, ~94% accuracy)
-python -m spacy download de_core_news_md
-
-# OR small model (~15MB, ~91% accuracy)
-python -m spacy download de_core_news_sm
+pip install stanza
 ```
 
 Also ensure `apply_postcase` is enabled for your German run if desired.
 
 ## `exclude_propn_candidates` Seems Ignored
 
-`exclude_propn_candidates` uses spaCy POS tags for the active language.
+`exclude_propn_candidates` uses Stanza/spaCy POS tags for the active language.
 
-Install the language model that matches your params (large models recommended for best accuracy):
+Install the language model that matches your params (automatic on first run, or manually for English):
 
 ```bash
 python -m spacy download en_core_web_sm
-python -m spacy download de_core_news_lg  # or de_core_news_md/sm
+# Stanza (German) downloads its own models automatically
 ```
 
 Then confirm:
@@ -109,7 +102,7 @@ python assess_output.py -i german_sample.txt -o german_ready.txt -p params_de.tx
 
 ## Arabic: No POS-Based Proper-Noun Filtering
 
-There is no standard spaCy model for Arabic, so `exclude_propn_candidates` is set to `False` in `params_ar.txt`. To exclude specific names, add them directly to `exclude_ar.txt`.
+There is no standard NLP tagger model integrated for Arabic yet, so `exclude_propn_candidates` is set to `False` in `params_ar.txt`. To exclude specific names, add them directly to `exclude_ar.txt`.
 
 ## Arabic: Diacritics (Tashkeel) in Input
 
@@ -136,7 +129,7 @@ What to change first:
 **Is this safe? YES!** 
 Because the software now utilizes a highly robust, cascading fallback logic, it automatically expands frequency bounds and intelligently relaxes word-length (`+/- 1` to `+/- 10` chars) while strictly maintaining Part-of-Speech matching in emergency loops. 
 
-Additionally, because the software now runs in **Hyper-Speed Batches** (scoring 1000+ words per second on GPU and batching SpaCy tags), you are highly encouraged to push `num_to_test` up to **1500 or 2000**. The batching prevents freezes, and the advanced fallbacks guarantee that even if you hit 0 candidates in the tightest pool, you still get a perfectly matched, grammatically consistent word!
+Additionally, because the software now runs in **Hyper-Speed Batches** (scoring 1000+ words per second on GPU and batching Stanza UPOS tags), you are highly encouraged to push `num_to_test` up to **1500 or 2000**. The batching prevents freezes, and the advanced fallbacks guarantee that even if you hit 0 candidates in the tightest pool, you still get a perfectly matched, grammatically consistent word!
 
 Use `assess_output.py` to verify final output quality.
 

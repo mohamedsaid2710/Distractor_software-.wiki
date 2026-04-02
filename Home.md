@@ -26,7 +26,7 @@ Based on the original [Maze repository](https://github.com/vboyce/Maze) by Victo
 - **Semantic dissimilarity filtering**: Optional fastText embeddings ensure distractors come from unrelated semantic domains, improving distractor quality by rejecting near-synonyms and semantic neighbors.
 - **Grammar & Casing**: Full support for German Noun Capitalization and part-of-speech filtering.
 - **Frequency matching** — distractors fall within a tight Zipf frequency band (`freq_tolerance`)
-- **Proper-noun filtering** — `exclude_propn_candidates` uses spaCy POS tags (English and German)
+- **Proper-noun filtering** — `exclude_propn_candidates` uses Stanza/spaCy POS tags (English and German)
 - **Arabic diacritics** — tashkeel stripped for consistent frequency lookups and matching
 - **Repeat control** — `max_repeat` limits reuse of the same distractor across items
 
@@ -75,9 +75,10 @@ Then set `hf_model_name` in your params file to the local path (e.g., `models/be
 
 ## Wiki Pages
 
-- [[Usage]] — installation, generation, assessment, input/output format
-- [[Config Reference]] — full parameter catalog with tuning guidance and presets
-- [[Adding a Language]] — step-by-step guide to integrating a new transformer and language
-- [[Ibex Integration]] — PCIbex output generation and usage
-- [[Troubleshooting]] — common errors and solutions
-- [[Code Map]] — file-by-file overview of the codebase
+- 📖 [[Home]] — architecture overview and capabilities
+- 🚀 [[Usage]] — installation, generation, assessment, input/output format
+- ⚙️ [[Config Reference]] — full parameter catalog with tuning guidance and presets
+- ➕ [[Adding a Language]] — step-by-step guide to integrating a new transformer and language
+- 📦 [[Ibex Integration]] — PCIbex output generation and usage
+- 🛠️ [[Troubleshooting]] — common errors and solutions
+- 🗺️ [[Code Map]] — file-by-file overview of the codebase
