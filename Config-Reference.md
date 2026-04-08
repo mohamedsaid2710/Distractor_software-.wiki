@@ -131,7 +131,7 @@ flowchart TD
 | Key | Type | Required | Default if Omitted | Used In | What It Controls |
 |---|---|---|---|---|---|
 | `exclude_words` | path string | no | `"exclude_en.txt"` | `wordfreq_distractor.py` | Denylist file (one token per line). |
-| `include_words` | path string / `None` | no | `None` | `wordfreq_distractor.py`, `sentence_set.py` | Optional whitelist source for dictionary build; also exact-length fallback pool during selection. |
+| `include_words` | path string / `None` | no | `None` | `wordfreq_distractor.py`, `sentence_set.py` | Optional whitelist source for dictionary build; also exact-length fallback pool. **German Mode:** Included words receive "VIP Priority" (9.9 Zipf) and bypass all frequency filters to ensure they are picked first for lowercase targets. |
 | `min_zipf` | float | no | class-dependent (`3.0` in both Zipf dicts) | `wordfreq_distractor.py` | Minimum frequency floor for Zipf-based dictionaries (`wordfreq_English_zipf_dict`, `wordfreq_German_zipf_dict`). |
 | `short_word_min_zipf` | float | no | `3.5` | `wordfreq_distractor.py` | (German-specific) Strict frequency floor specifically enforced on words shorter than 5 characters. Blocks garbage acronyms regardless of `min_zipf`. |
 | `lowercase_only` | bool | no | `True` (in both English and German Zipf dicts) | `wordfreq_distractor.py` | Restricts candidate forms to lowercase-only tokens in Zipf-based dictionaries. |
@@ -259,7 +259,7 @@ flowchart TD
 
 - Optional whitelist path; intersection with frequency dictionary.
 - Selection fallback path: optional exact-length candidate reservoir.
-- Can help short-length slots when primary pool is too filtered.
+- **Improved Priority (v3.5):** In German runs, `include_words` bypass the `min_zipf` and `short_word_min_zipf` filters entirely. They are assigned a "VIP" frequency score to ensure they are used immediately for matching-length slots, allowing for a curated "non-noun" expansion pool.
 
 > **German note:** All three languages (English, German, Arabic) use the `wordfreq`
 > Python library as their frequency source at runtime. German noun casing

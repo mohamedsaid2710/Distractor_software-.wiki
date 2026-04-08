@@ -149,6 +149,27 @@ If you run into issues not covered here, open a repository issue with:
 - params file used
 - full error output
 
+## Colab: Changes in Code Not Showing Up (Stale Code)
+
+If you have updated the code via `!git pull` or manual edits but the behavior of the software hasn't changed (e.g., casing issues persist), you are likely hitting **Python Module Caching**.
+
+**The Fix:**
+1. Run `!git pull` to fetch the latest changes.
+2. In the top menu, go to **Runtime -> Restart runtime**.
+3. Re-run your generation cell.
+
+This is the only way to force Python to clear its memory and load the updated `.py` script files.
+
+## Colab: Verified Diagnostic Logs
+
+To help debug loading and casing issues, the software now outputs high-visibility "Diagnostic Stamps." Look for these in your Colab cell output:
+
+- `>>> LOADING GERMAN DICTIONARY`: Confirms the correct dictionary class is active.
+- `[INCLUDE] Success: Loaded X words`: Confirms your `include_de.txt` was found and parsed.
+- `[INCLUDE] WARNING/ERROR`: Provides a clear reason why the expansion pool failed to load (e.g., path not found or permission denied).
+
+If you do NOT see these lines, your code is likely stale (see the "Restart runtime" fix above).
+
 ## Very Long / Rare Words Output the "Wort" Fallback
 
 If you see structural fallbacks like `Wort` explicitly injected into your output instead of real distractors, it means your candidate dictionary completely dried up for that specific token. This almost exclusively happens with very long or very rare words.

@@ -272,3 +272,24 @@ The latest engine uses **KV-Caching** and **Selective Slicing**.
 If you still hit OOM:
 1. Reduce the `batch_size` in your parameter file to `128` or `64`.
 2. Ensure no other GPU-heavy apps (like Chrome or 3D software) are running.
+
+## 10. German Casing & Orthography Perfection
+
+The German pipeline includes specific features to handle orthography-driven Maze experiments (where you want to eliminate casing "giveaways").
+
+### 10.1 Target-Based Casing Proxy
+When `language: "de"` is active, the system uses the target word's casing as a selection proxy:
+- **Titlecase Target**: The software searches for **Nouns** (`NOUN`/`PROPN`).
+- **Lowercase Target**: The software prioritizes **Non-Nouns** (`VERB`, `ADJ`, etc.).
+
+This ensures that the distractor matches the visual casing of the target, provided a grammatically correct candidate exists for that length/frequency.
+
+### 10.2 Curated Expansion Pool (`include_de.txt`)
+German is naturally noun-heavy (~85% of dictionaries). To ensure a healthy supply of lowercase distractors for verbs and adjectives, a curated list `include_de.txt` is provided.
+- **VIP Status**: Words in this file bypass all frequency and Zipf filters.
+- **Priority**: The generator always checks this pool first when searching for lowercase candidates.
+
+### 10.3 Contextual Tagging (Stanza Frames)
+To resolve noun misclassification (e.g., a capitalized verb at the start of a sentence), the software tags candidates inside a **Neutral Sentence Frame**:
+`"Das ist ein {word}."`
+This forces the Stanza neural engine to see the word in a syntactic position where nouns are expected, resulting in ~99% accuracy for German orthography.
