@@ -76,6 +76,7 @@ Then set `hf_model_name` in your params file to the local path (e.g., `models/be
 ## Wiki Pages
 
 - 📖 [[Home]] — architecture overview and capabilities
+- 🧠 [[Models Map]] — how GPT, fastText, Stanza, spaCy, and Farasa power the distractor brain
 - 🚀 [[Usage]] — installation, generation, assessment, input/output format
 - ⚙️ [[Config Reference]] — full parameter catalog with tuning guidance and presets
 - ➕ [[Adding a Language]] — step-by-step guide to integrating a new transformer and language

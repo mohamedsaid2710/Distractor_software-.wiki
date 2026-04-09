@@ -5,3 +5,4 @@
 - [[Ibex Integration]]
 - [[Troubleshooting]]
 - [[Code Map]]
+- [[Models Map]]

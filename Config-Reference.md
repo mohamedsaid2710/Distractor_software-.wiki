@@ -114,7 +114,7 @@ flowchart TD
 | `force_max_surprisal` | bool | no | `False` | `sentence_set.py` | Switches between Mode A and Mode B. **Both modes respect `min_abs` and `min_delta`.** |
 | `absolute_threshold_only` | bool | no | `False` | `sentence_set.py` | Use `min_abs` alone for threshold. |
 | `match_surprisal` | bool | no | `False` | `sentence_set.py` | Mode A only: choose candidate closest to target mean surprisal. |
-| `max_repeat` | int | no | `0` | `main.py`, `limit_repeats.py` | Global reuse cap for distractor forms across all items (`0` disables cap). |
+| `max_repeat` | int | no | `0` | `main.py`, `limit_repeats.py` | Global reuse cap for distractor forms across all items (`0` completely disables the cap, allowing infinite repeats). |
 | `allow_banned_fallback` | bool | no | `False` | `sentence_set.py` | If `True`, final fallback may reuse words that already reached `max_repeat` (legacy behavior). |
 | `early_position_boost` | float | no | `0` | `sentence_set.py` | Extra surprisal added to thresholds for early sentence positions (positions 1 through `early_position_count`). Addresses the known issue of plausible distractors at the start of sentences where the LM has little context. |
 | `early_position_count` | int | no | `2` | `sentence_set.py` | Number of word positions (after the placeholder) that receive the `early_position_boost`. |
@@ -131,12 +131,12 @@ flowchart TD
 | Key | Type | Required | Default if Omitted | Used In | What It Controls |
 |---|---|---|---|---|---|
 | `exclude_words` | path string | no | `"exclude_en.txt"` | `wordfreq_distractor.py` | Denylist file (one token per line). |
-| `include_words` | path string / `None` | no | `None` | `wordfreq_distractor.py`, `sentence_set.py` | Optional whitelist source for dictionary build; also exact-length fallback pool. **German Mode:** Included words receive "VIP Priority" (9.9 Zipf) and bypass all frequency filters to ensure they are picked first for lowercase targets. |
+| `include_words` | path string / `None` | no | `None` | `wordfreq_distractor.py`, `sentence_set.py` | **DEPRECATED.** Previously used as a whitelist source for dictionary building. In recent updates (using the 634k JSON base), this parameter is ignored and can be safely removed. |
 | `min_zipf` | float | no | class-dependent (`3.0` in both Zipf dicts) | `wordfreq_distractor.py` | Minimum frequency floor for Zipf-based dictionaries (`wordfreq_English_zipf_dict`, `wordfreq_German_zipf_dict`). |
 | `short_word_min_zipf` | float | no | `3.5` | `wordfreq_distractor.py` | (German-specific) Strict frequency floor specifically enforced on words shorter than 5 characters. Blocks garbage acronyms regardless of `min_zipf`. |
 | `lowercase_only` | bool | no | `True` (in both English and German Zipf dicts) | `wordfreq_distractor.py` | Restricts candidate forms to lowercase-only tokens in Zipf-based dictionaries. |
 | `min_word_len` | int | no | `3` | `wordfreq_distractor.py` | Drops very short candidate words in Zipf-based dictionaries. |
-| `exclude_propn_candidates` | bool | no | `False` | `sentence_set.py` | Filters candidates tagged as proper nouns (`PROPN`) when a POS tagger (Stanza/spaCy/Farasa) is available. |
+| `exclude_propn_candidates` | bool | no | `False` | `sentence_set.py` | Filters candidates tagged as proper nouns (`PROPN`) when a POS tagger (Stanza/spaCy/Farasa) or offline cache is available. |
 | `match_noun_pos` | bool | no | `False` | `sentence_set.py` | If `True`, distractors are matched to the target word's POS class (Nouns must match Nouns, Verbs to Verbs, etc.). |
 | `len_tolerance` | int | no | `0` | `sentence_set.py` | Allowed character-length difference between target and distractor (e.g. `1` allows target ±1). |
 | `freq_tolerance` | float | no | `None` | `wordfreq_distractor.py` | Tight Zipf frequency matching band (e.g. `0.5` requires distractor within ±0.5 Zipf). Internally converted to natural log units for calculation. |
@@ -237,8 +237,8 @@ flowchart TD
 
 ### `first_token_placeholder`
 
-- `True`: first token is placeholder only (`x`, `x-x`, `x-x-x`, etc.) with exact first-word length.
-- `False`: first position gets a real distractor word.
+- `True`: First token is a placeholder matching the exact length of the original word (`x`, `x-x`, `x-x-x`). This safely bypasses all capitalization and part-of-speech logics.
+- `False`: First position gets a real distractor word.
 
 ### `enforce_length_match`
 
@@ -255,20 +255,13 @@ flowchart TD
   See `exclude_en.txt` (English), `exclude_de.txt` (German), and `exclude_ar.txt`
   (Arabic) for examples.
 
-### `include_words`
+### `include_words` (DEPRECATED)
 
-- Optional whitelist path; intersection with frequency dictionary.
-- Selection fallback path: optional exact-length candidate reservoir.
-- **Improved Priority (v3.5):** In German runs, `include_words` bypass the `min_zipf` and `short_word_min_zipf` filters entirely. They are assigned a "VIP" frequency score to ensure they are used immediately for matching-length slots, allowing for a curated "non-noun" expansion pool.
+- **DEPRECATED & REMOVED**.
+- Previously a whitelist parameter intended to spoon-feed short verbs/adverbs to the distractor pool. 
+- With the implementation of the massive 634k `german_pos_cache_v2.json` and optimized fallback logic, curating an `include_words` file is completely unnecessary. The engine intelligently searches across hundreds of thousands of pre-cached, appropriately cased tokens. You may safely delete `include_de.txt` and remove `include_words` from your param files.
 
-> **German note:** All three languages (English, German, Arabic) use the `wordfreq`
-> Python library as their frequency source at runtime. German noun casing
-> (*Haus*, *Tisch*, *Liebe*) is handled in-memory by `apply_postcase` in
-> `sentence_set.py`, which uses Stanza POS tagging to detect nouns and
-> `.capitalize()` to restore the uppercase first letter. No external data
-> files are needed. The comprehensive `exclude_de.txt` filters out German
-> function words (determiners, pronouns, prepositions, auxiliaries, modals,
-> conjunctions, particles) that would make poor distractors.
+> **German Casing Note:** Although `wordfreq` provides frequency scores, it does not provide grammatical POS tags. German noun casing (*Haus*, *Tisch*, *Liebe*) is handled by `apply_postcase` in `sentence_set.py`. The system first checks a massive offline cache (`german_pos_cache_v2.json`) containing over 634,000 words to instantly determine if the distractor is a Noun/Proper Noun and enforces capitalization strictly. If the word is entirely unknown, the system seamlessly falls back to Stanza AI (`bulk_process`) to compute the noun-status on the fly.
 
 
 ### `min_zipf`
@@ -424,8 +417,8 @@ For repeated `Could not find enough distractors` warnings:
 
 1. Lower `num_to_test`.
 2. Slightly lower `min_zipf`.
-3. Increase `max_repeat` if repeat cap is too strict.
-4. If short tokens fail, lower `min_word_len` or adjust `include_words`.
+3. Increase `max_repeat` if repeat cap is too strict (set to `0` for unlimited repeats).
+4. If short tokens fail, lower `min_word_len`.
 
 ## 6. Recommended Presets
 
@@ -458,7 +451,7 @@ dictionary_class: "wordfreq_German_zipf_dict"
 
 # lexical quality
 exclude_words: "exclude_de.txt"
-include_words: None
+include_words: None # DEPRECATED
 min_zipf: 2.5
 lowercase_only: True
 min_word_len: 3
@@ -501,7 +494,7 @@ early_position_count: 5
 
 # lexical quality
 exclude_words: "exclude_de.txt"
-include_words: None
+include_words: None # DEPRECATED
 min_zipf: 3.0
 lowercase_only: True
 min_word_len: 3
@@ -544,7 +537,7 @@ early_position_count: 2
 
 # lexical quality
 exclude_words: "exclude_en.txt"
-include_words: None
+include_words: None # DEPRECATED
 min_zipf: 3.0
 lowercase_only: True
 min_word_len: 3
@@ -587,7 +580,7 @@ early_position_count: 2
 
 # lexical quality
 exclude_words: "exclude_ar.txt"
-include_words: None
+include_words: None # DEPRECATED
 min_zipf: 3.0
 lowercase_only: False
 min_word_len: 2

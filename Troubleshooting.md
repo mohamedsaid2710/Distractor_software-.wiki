@@ -86,7 +86,7 @@ Beyond the exclude file, tune parameters according to your selection mode:
   - raise `num_to_test` first
   - tune lexical filters (`min_zipf`, `lowercase_only`, `min_word_len`)
   - tighten `exclude_words`
-  - tune `max_repeat` to balance repetition vs pool size
+  - tune `max_repeat` to balance repetition vs pool size (`0` disables the cap and allows infinite repeats)
 - If `force_max_surprisal: False`:
   - raise `min_delta`
   - raise `min_abs`
@@ -117,7 +117,7 @@ Common causes:
 
 - `num_to_test` is too high for the filtered vocabulary.
 - vocabulary filters are strict (`min_zipf`, `lowercase_only`, `min_word_len`).
-- many words are excluded (`exclude_words`) or blocked by repeat limits (`max_repeat`).
+- many words are excluded (`exclude_words`) or blocked by repeat limits (`max_repeat`). Set `max_repeat: 0` to allow unlimited repetition.
 - strict length matching (`enforce_length_match: True`) leaves too few same-length options for some positions.
 
 What to change first:
