@@ -9,11 +9,12 @@ This page summarizes what each Python file does and whether it is core, optional
 | `main.py` | Orchestrates the full pipeline; manages the high-speed batch loops. | Yes |
 | `input.py` | Reads and validates input rows, labels, and sentence tokenization. | Yes |
 | `sentence_set.py` | Core distractor-selection logic, scoring loop integration, and casing normalization. | Yes |
-| `wordfreq_distractor.py` | Dictionary backends; contains the **Supreme Shield** (immunity) and Gold-Master cache logic. | Yes |
+| `wordfreq_distractor.py` | Dictionary backends; manages linguistic database lookups and manual overrides. | Yes |
+| `semantic_filter.py` | fastText vector similarity engine for semantic dissimilarity checks. | Yes |
 | `output.py` | Writes `delim` and `ibex` outputs. | Yes |
 | `set_params.py` | Loads parameter files and validates required keys. | Yes |
 | `limit_repeats.py` | Prevents over-reuse of distractor words across items. | Yes |
-| `utils.py` | Punctuation/case helper functions used by core logic. | Yes |
+| `utils.py` | Punctuation/case helpers; manages absolute path resolution for models/caches. | Yes |
 | `lang_model.py` | Interface/base class for model adapters. | Yes |
 | `distractor.py` | Base classes used by dictionary implementations. | Yes |
 
@@ -33,11 +34,14 @@ This page summarizes what each Python file does and whether it is core, optional
 
 | File | Role | Keep? |
 |---|---|---|
-| `assess_output.py` | Language-agnostic post-generation checker (works with any supported language based on params model wiring). | Yes | 
-| `scripts/smoke_test.py` | Quick validation for parser/config/module wiring sanity checks. | Yes |
+| `assess_output.py` | Language-agnostic post-generation checker. | Yes | 
+| `final_validator.py` | Advanced audit tool for verifying linguistic categories in bulk. | Yes | 
 | `download_model.py` | Downloads local model files needed by this repo. | Yes |
-| `fix_output_casing.py` | Standalone post-processor for German noun/proper-noun casing (not called by the pipeline; use manually on existing output files). | Optional |
-| `ibexify.py` | Converts existing `delim` output files to Ibex format. | Optional |
+| `scripts/smoke_test.py` | Quick validation for parser/config/module wiring sanity checks. | Yes |
+| `scripts/ibexify.py` | Converts existing `delim` output files to Ibex format. | Optional |
+| `scripts/inspect_pos.py` | Database query tool to inspect linguistic tags for specific tokens. | Optional |
+| `scripts/rerun_item.py` | Developer tool to rerun the generation for a single item ID. | Optional |
+| `scripts/plot_*.py` | Visualization tools for frequency, length, and semantic distributions. | Optional |
 
 ## Pipeline Overview
 

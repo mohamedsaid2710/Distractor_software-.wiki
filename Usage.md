@@ -9,6 +9,7 @@ We use **`uv`** for extremely fast and reproducible environment management.
 ```bash
 # Install uv if you haven't already: https://github.com/astral-sh/uv
 uv sync
+source .venv/bin/activate  # (Optional) Activate for cleaner commands
 ```
 
 ---
@@ -18,7 +19,7 @@ uv sync
 By default, models load from Hugging Face online. For air-gapped or offline use:
 
 ```bash
-uv run python download_model.py --all
+python download_model.py --all
 ```
 
 Set `hf_model_name` in your parameter file to the local path (e.g., `models/benjamin-gerpt2`).
@@ -34,7 +35,7 @@ The primary entry point is **`distract.py`**.
 
 ### Standard Command
 ```bash
-uv run python distract.py -i input.txt -o output.txt -p params_en.txt -f delim
+python distract.py -i input.txt -o output.txt -p params_en.txt -f delim
 ```
 
 ### CLI Arguments
@@ -52,7 +53,7 @@ uv run python distract.py -i input.txt -o output.txt -p params_en.txt -f delim
 Use the validator to catch any linguistic giveaways or model errors before deploying to participants.
 
 ```bash
-uv run python assess_output.py -i input.txt -o output.txt -p params_en.txt --min-delta 0 --strict
+python assess_output.py -i input.txt -o output.txt -p params_en.txt --min-delta 0 --strict
 ```
 
 ### What it checks:
@@ -83,4 +84,4 @@ sample;2;Maria bought flowers for Sunday.;0 1 2 3 4
 ---
 
 > [!NOTE]
-> For heavy technical details on how the "Split-Brain" architecture works, or why German requires specific capitalization rules, consult the **[[Models Map]]**.
+> For detailed technical specifications on how the verification pipeline works, or why German requires specific capitalization rules, consult the **[[Models Map]]**.

@@ -4,6 +4,8 @@ Technical solutions for common errors in the distractor generation pipeline.
 
 ---
 
+## 🛠️ General Issues
+
 ## 1. Environment & Dependencies (uv)
 
 ### "ModuleNotFoundError"
@@ -36,10 +38,13 @@ If the script crashes with a "CUDA error: out of memory":
 If you see the word `Wort` explicitly in your output:
 - **The Cause**: The candidate dictionary dried up for a very long or very rare word (usually Length > 14).
 - **The Fix**: Increase `max_freq_widen` (e.g., set it to `20`) or slightly increase `len_tolerance`.
+- **Note**: If this appears for simple German words, your `german_pos_cache_v2.json` may be missing or corrupted. Re-run `download_model.py` or check the `models/german_code/` directory.
+
+- **Fix**: Ensure `models/english_code/english_pos_cache.json` exists. The system uses this to avoid expensive runtime SpaCy tagging for every candidate.
 
 ### "Could not find enough distractors"
-- **Warning**: This is usually a non-fatal warning.
-- **Fix**: Lower `num_to_test` or relax the Zipf frequency band by lowering `min_zipf`.
+- **Status**: This is typically a non-fatal warning indicating that the retrieval stage had to relax constraints (length/frequency) to meet the `num_to_test` requirement. 
+- **Recommendation**: Lower `num_to_test` or relax the frequency floor by decreasing `min_zipf`.
 
 ---
 
@@ -49,7 +54,7 @@ If you see the word `Wort` explicitly in your output:
 If nouns are lowercase or non-nouns are capitalized:
 - **Stanza Frames**: Ensure your `language: "de"` is correctly set in params.
 - **Cache Missing**: The software relies on `german_pos_cache_v2.json`. Ensure this file exists in `models/german_code/`.
-- **Supreme Shield**: If a word is persistently wrong, manually add it to `pos_overrides.txt`.
+- **Manual Overrides**: If a word categorization is persistently incorrect, manually add it to `pos_overrides.txt` to bypass neural tagging.
 
 ### Semantic Overlap (Synonyms)
 - **Fix**: Enable `semantic_filter: True` (requires fastText).

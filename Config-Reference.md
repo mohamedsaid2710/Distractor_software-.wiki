@@ -130,19 +130,24 @@ flowchart TD
 
 | Key | Type | Required | Default if Omitted | Used In | What It Controls |
 |---|---|---|---|---|---|
-| `exclude_words` | path string | no | `"exclude_en.txt"` | `wordfreq_distractor.py` | Denylist file (one token per line). |
-| `include_words` | path string / `None` | no | `None` | `wordfreq_distractor.py`, `sentence_set.py` | **DEPRECATED.** Previously used as a whitelist source for dictionary building. In recent updates (using the 634k JSON base), this parameter is ignored and can be safely removed. |
-| `min_zipf` | float | no | class-dependent (`3.0` in both Zipf dicts) | `wordfreq_distractor.py` | Minimum frequency floor for Zipf-based dictionaries (`wordfreq_English_zipf_dict`, `wordfreq_German_zipf_dict`). |
-| `short_word_min_zipf` | float | no | `3.5` | `wordfreq_distractor.py` | (German-specific) Strict frequency floor specifically enforced on words shorter than 5 characters. Blocks garbage acronyms regardless of `min_zipf`. |
-| `lowercase_only` | bool | no | `True` (in both English and German Zipf dicts) | `wordfreq_distractor.py` | Restricts candidate forms to lowercase-only tokens in Zipf-based dictionaries. |
-| `min_word_len` | int | no | `3` | `wordfreq_distractor.py` | Drops very short candidate words in Zipf-based dictionaries. |
-| `exclude_propn_candidates` | bool | no | `False` | `sentence_set.py` | Filters candidates tagged as proper nouns (`PROPN`) when a POS tagger (Stanza/spaCy/Farasa) or offline cache is available. |
-| `match_noun_pos` | bool | no | `False` | `sentence_set.py` | If `True`, distractors are matched to the target word's POS class (Nouns must match Nouns, Verbs to Verbs, etc.). |
-| `len_tolerance` | int | no | `0` | `sentence_set.py` | Allowed character-length difference between target and distractor (e.g. `1` allows target ±1). |
-| `freq_tolerance` | float | no | `None` | `wordfreq_distractor.py` | Tight Zipf frequency matching band (e.g. `0.5` requires distractor within ±0.5 Zipf). Internally converted to natural log units for calculation. |
-| `max_freq_widen` | int | no | `9` | `wordfreq_distractor.py` | Max natural log widening units for frequency search when candidate pools dry up. Expand to `10` or higher to prevent rare, long words from falling back. |
-| `semantic_filter` | bool | no | `False` | `sentence_set.py` | Enables semantic dissimilarity filtering using fastText embeddings. Rejects candidates too similar to target word. |
-| `semantic_threshold` | float | no | `0.35` | `semantic_filter.py` | Maximum cosine similarity allowed between target and distractor (-1 to 1 scale). Lower = stricter filtering. Negative values seek exact opposites. Requires `semantic_filter: True`. |
+| `exclude_words` | path string | no | `"exclude_en.txt"` | `wordfreq_distractor.py` | Denylist file containing tokens to be excluded from the candidate pool. |
+| `include_words` | path string / `None` | no | `None` | `wordfreq_distractor.py`, `sentence_set.py` | **DEPRECATED (German).** Previously utilized for manual token whitelisting. Superseded by the verified linguistic database for German. |
+| `pos_overrides` | path string | no | `"pos_overrides.txt"` | `wordfreq_distractor.py` | Path to the **Manual POS Overrides** file. Primary authority for grammatical categorization. |
+| `nlp_batch_size` | int | no | `256` | `wordfreq_distractor.py` | Batch size for neural POS tagging computations. |
+| `use_gpu` | bool | no | `True` | `sentence_set.py` | Enables GPU acceleration for neural models. |
+| `json_min_zipf` | float | no | `params['min_zipf']` | `wordfreq_distractor.py` | Frequency floor for entries retrieved from the fallback linguistic database. |
+| `min_zipf` | float | no | class-dependent | `wordfreq_distractor.py` | Minimum frequency threshold for the candidate dictionary. |
+| `short_word_min_zipf` | float | no | `3.5` | `wordfreq_distractor.py` | Frequency floor enforced on tokens shorter than 5 characters. |
+| `lowercase_only` | bool | no | `True` | `wordfreq_distractor.py` | Restricts candidate selection to lowercase-only forms in specific dictionaries. |
+| `min_word_len` | int | no | `3` | `wordfreq_distractor.py` | Minimum character length for candidate tokens. |
+| `exclude_propn_candidates` | bool | no | `False` | `sentence_set.py` | Filters candidates categorized as proper nouns (PROPN). |
+| `match_noun_pos` | bool | no | `False` | `sentence_set.py` | Enforces grammatical category matching between target and distractor. |
+| `len_tolerance` | int | no | `0` | `sentence_set.py` | Permissible character-length variance between target and distractor. |
+| `freq_tolerance` | float | no | `None` | `wordfreq_distractor.py` | Range for Zipf frequency matching. |
+| `max_freq_widen` | int | no | `9` | `wordfreq_distractor.py` | Maximum frequency expansion units for secondary retrieval stages. |
+| `semantic_filter` | bool | no | `False` | `sentence_set.py` | Enables semantic dissimilarity filtering using vector embeddings (fastText). |
+| `semantic_threshold` | float | no | `0.35` | `semantic_filter.py` | Maximum cosine similarity allowed between target and distractor. |
+|
 
 ### 3.4 Pipeline Wiring Keys (Modules, classes, model source)
 
@@ -181,11 +186,10 @@ flowchart TD
 
 ### `num_to_test`
 
-- Meaning: size of candidate pool scored per token.
-- Higher value: better chance to find strong distractors, slower runtime.
-- Lower value: faster runtime, higher risk of weak/fallback picks.
-- Primary runtime lever in both modes.
-- **Important Runtime Safety Limit:** If the system is completely unable to find enough natural candidates and falls back into the "emergency pool", it completely overrides `num_to_test` and hardcaps at a maximum of `800` words per token. This is an intentional hardcoded safety net to prevent the GPT-2 scoring engine from processing thousands of words endlessly, preventing your computer or cluster from freezing/crashing.
+- Meaning: size of candidate pool evaluated per token position.
+- Higher value: improved distractor quality, increased processing time.
+- Lower value: reduced runtime, higher probability of fallback selection.
+- **Safety Limit:** If candidates dry up, the system caps evaluation at `800` tokens per position to prevent resource exhaustion.
 
 ### `force_max_surprisal`
 
@@ -199,6 +203,63 @@ flowchart TD
 - `False`: use combined threshold `max(min_abs, target + min_delta)`.
 
 ### `match_surprisal`
+
+- **Boolean** | Default: `False`
+- If `True`, the engine attempts to find a distractor with a surprisal value *closest* to the target's value (within the `min_delta` window), rather than simply maximizing it.
+- **Note**: Only active if `force_max_surprisal` is `False`. Use this when you want distractors that are plausible but distinct, rather than extremely context-defying.
+
+### `force_max_surprisal`
+
+- **Boolean** | Default: `True`
+- If `True`, the engine will ignore the refined `match_surprisal` logic and always pick the candidate with the highest absolute surprisal from the qualified pool.
+
+### `short_word_boost`
+
+- **Float** | Default: `0.0`
+- An extra surprisal penalty added only to words shorter than `short_word_max_len`. 
+- **Reasoning**: Very short words (like "the", "in") are often easily guessed. This parameter forces the AI to find even more "surprising" distractors for short targets to prevent giveaways.
+
+### `short_word_max_len`
+
+- **Integer** | Default: `3`
+- The length threshold at which `short_word_boost` kicks in.
+
+### `early_position_boost`
+
+- **Float** | Default: `0.0`
+- Adds a surprisal "bonus" requirement for the first few words of a sentence.
+- **Reasoning**: Humans are most attentive at the start of a sentence; distractors here must be extra strong.
+
+### `early_position_count`
+
+- **Integer** | Default: `5`
+- The number of tokens from the start of the sentence that receive the `early_position_boost`.
+
+### `semantic_filter`
+
+- **Boolean** | Default: `False`
+- Enables **fastText** domain filtering. 
+- Prevents distractors from being semantically related to the target (e.g., prevents "Apple" -> "Banana" if they are too close in vector space).
+
+### `semantic_threshold`
+
+- **Float** | Default: `0.35`
+- The cosine similarity threshold (0 to 1). If the distractor's similarity to the target is *higher* than this, it is rejected. Lower this value for stricter (thorough) domain separation.
+
+### `model_batch_size`
+
+- **Integer** | Default: `256`
+- The number of candidates scored per pass by the LLM (GPT-2). Increase if you have high VRAM (e.g., `1024` for 24GB+ GPUs).
+
+### `chunk_size`
+
+- **Integer** | Default: `512`
+- The size of candidate internal processing batches. Controls memory usage during filtering loops.
+
+### `device`
+
+- **String** | Default: `"cuda"` (if available)
+- Sets the device for neural models (`"cuda"`, `"cpu"`, or `"mps"`).
 
 - Mode A only.
 - If `True`, selects candidate closest to target mean surprisal rather than plain threshold pass order.
@@ -255,13 +316,14 @@ flowchart TD
   See `exclude_en.txt` (English), `exclude_de.txt` (German), and `exclude_ar.txt`
   (Arabic) for examples.
 
-### `include_words` (DEPRECATED)
+### `include_words` (DEPRECATED for German)
 
-- **DEPRECATED & REMOVED**.
-- Previously a whitelist parameter intended to spoon-feed short verbs/adverbs to the distractor pool. 
-- With the implementation of the massive 634k `german_pos_cache_v2.json` and optimized fallback logic, curating an `include_words` file is completely unnecessary. The engine intelligently searches across hundreds of thousands of pre-cached, appropriately cased tokens. You may safely delete `include_de.txt` and remove `include_words` from your param files.
+- **DEPRECATED & SUPERSEDED** for German.
+- Previously a whitelist parameter utilized to provide short verbs/adverbs to the distractor pool. 
+- In the latest German pipeline, the **Manual POS Overrides** (shield logic) and the massive 634k `german_pos_cache_v2.json` make manual whitelisting unnecessary. The engine algorithmically searches across hundreds of thousands of pre-cached, appropriately cased tokens.
+- **Note:** Remains functional for English and Arabic but is usually unnecessary.
 
-> **German Casing Note:** Although `wordfreq` provides frequency scores, it does not provide grammatical POS tags. German noun casing (*Haus*, *Tisch*, *Liebe*) is handled by `apply_postcase` in `sentence_set.py`. The system first checks a massive offline cache (`german_pos_cache_v2.json`) containing over 634,000 words to instantly determine if the distractor is a Noun/Proper Noun and enforces capitalization strictly. If the word is entirely unknown, the system seamlessly falls back to Stanza AI (`bulk_process`) to compute the noun-status on the fly.
+> **German Casing Note:** Although `wordfreq` provides frequency scores, it does not provide grammatical POS tags. German token casing (*Haus*, *Tisch*, *Liebe*) is handled by `apply_postcase` in `sentence_set.py`. The system first cross-references the **Manual POS Overrides** (`pos_overrides.txt`) and then the comprehensive linguistic database (`german_pos_cache_v2.json`). If the token is entirely unknown, the system utilizes **Neutral Sentence Frames** (`"Das ist ein {word}."`) through Stanza AI to compute the linguistic category with ~99% accuracy.
 
 
 ### `min_zipf`
@@ -329,6 +391,7 @@ flowchart TD
 ### `apply_postcase`
 
 - Controls in-memory casing normalization during distractor assembly in `sentence_set.py`.
+- **In German**: When enabled, it triggers the **Neutral Sentence Frame** logic (`"Das ist ein {word}."`). This forces the neural tagger to see the candidate in a syntactic position where nouns are expected, achieving ~99% casing accuracy.
 - If omitted, auto-detection enables it for German-like configs.
 - Set explicitly to lock behavior:
   - `True`: always apply.
@@ -424,7 +487,7 @@ For repeated `Could not find enough distractors` warnings:
 
 These are practical starting presets you can copy, run, and then tune.
 
-### 6.1 German "Gold Standard" (optimal accuracy)
+### 6.1 German Optimized Preset (Validated Accuracy)
 
 Use this validated configuration for most German Maze tasks. It balances tight linguistic control with high contextual implausibility.
 
@@ -595,7 +658,7 @@ apply_postcase: False
 ### 6.5 Validation Command (for all presets)
 
 ```bash
-uv run python assess_output.py -i <input.txt> -o <output.txt> -p <params.txt> --min-delta 0 --strict
+python assess_output.py -i <input.txt> -o <output.txt> -p <params.txt> --min-delta 0 --strict
 ```
 
 If you see many `Could not find enough distractors` warnings, reduce `num_to_test` first, then slightly lower lexical strictness. However, it does not lead the run to crash.
