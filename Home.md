@@ -41,34 +41,36 @@ Based on the original [Maze repository](https://github.com/vboyce/Maze) by Victo
 ## Getting Started
 
 ```bash
-pip install -r requirements.txt
+# Optimized setup (Requires uv)
+uv sync
 ```
 
 ### English
 
 ```bash
-python distract.py -i English_sample.txt -o output_en.txt -p params_en.txt -f delim
-python assess_output.py -i English_sample.txt -o output_en.txt -p params_en.txt --min-delta 0 --strict
+uv run python distract.py -i English_sample.txt -o output_en.txt -p params_en.txt -f delim
+uv run python assess_output.py -i English_sample.txt -o output_en.txt -p params_en.txt --min-delta 0 --strict
 ```
 
 ### German
 
 ```bash
-python distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f delim
-python assess_output.py -i german_sample.txt -o output_de.txt -p params_de.txt --min-delta 0 --strict
+uv run python distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f delim
+uv run python assess_output.py -i german_sample.txt -o output_de.txt -p params_de.txt --min-delta 0 --strict
 ```
 
 ### Arabic
 
 ```bash
-python distract.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt -f delim
-python assess_output.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt --min-delta 0 --strict
+uv run python distract.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt -f delim
+uv run python assess_output.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt --min-delta 0 --strict
 ```
 
 ### Offline Model Download (Optional)
 
 ```bash
-python download_model.py --all
+```bash
+uv run python download_model.py --all
 ```
 
 Then set `hf_model_name` in your params file to the local path (e.g., `models/benjamin-gerpt2`).

@@ -595,7 +595,7 @@ apply_postcase: False
 ### 6.5 Validation Command (for all presets)
 
 ```bash
-python assess_output.py -i <input.txt> -o <output.txt> -p <params.txt> --min-delta 0 --strict
+uv run python assess_output.py -i <input.txt> -o <output.txt> -p <params.txt> --min-delta 0 --strict
 ```
 
 If you see many `Could not find enough distractors` warnings, reduce `num_to_test` first, then slightly lower lexical strictness. However, it does not lead the run to crash.
