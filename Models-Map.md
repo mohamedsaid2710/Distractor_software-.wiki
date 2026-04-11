@@ -1,6 +1,6 @@
 # Models Map: The Distractor Brain
 
-![Conceptual Brain Illustration](file:///mnt/c/Users/moham/Desktop/maze_automate/wiki/images/conceptual_brain_illustration.png)
+![Conceptual Brain Illustration](images/conceptual_brain_illustration.png)
 
 When generating Maze distractors, relying on a single statistical model is no longer enough. The system operates as a unified **"Split-Brain"** architecture: the **Logic Brain** (Grammar/Syntax) acts as a shield, while the **Probability Brain** (LLM/Surprisal) acts as the final scorer.
 
