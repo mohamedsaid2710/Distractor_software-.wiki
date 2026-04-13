@@ -139,7 +139,7 @@ flowchart TD
 | `min_zipf` | float | no | class-dependent | `wordfreq_distractor.py` | Minimum frequency threshold for the candidate dictionary. |
 | `short_word_min_zipf` | float | no | `3.5` | `wordfreq_distractor.py` | Frequency floor enforced on tokens shorter than 5 characters. |
 | `lowercase_only` | bool | no | `True` | `wordfreq_distractor.py` | Restricts candidate selection to lowercase-only forms in specific dictionaries. |
-| `min_word_len` | int | no | `3` | `wordfreq_distractor.py` | Minimum character length for candidate tokens. |
+| `min_word_len` | int | no | `3` (EN/DE), `2` (AR) | `wordfreq_distractor.py` | Minimum character length for candidate tokens. |
 | `exclude_propn_candidates` | bool | no | `False` | `sentence_set.py` | Filters candidates categorized as proper nouns (PROPN). |
 | `match_noun_pos` | bool | no | `False` | `sentence_set.py` | Enforces grammatical category matching between target and distractor. |
 | `len_tolerance` | int | no | `0` | `sentence_set.py` | Permissible character-length variance between target and distractor. |
@@ -193,6 +193,7 @@ flowchart TD
 
 ### `force_max_surprisal`
 
+- **Boolean** | Default: `False`
 - `False`: threshold-first (Mode A), closer to original “first pass above threshold” behavior.
 - `True`: ranking mode (Mode B), picks strongest tested implausibility signal.
 
@@ -207,11 +208,6 @@ flowchart TD
 - **Boolean** | Default: `False`
 - If `True`, the engine attempts to find a distractor with a surprisal value *closest* to the target's value (within the `min_delta` window), rather than simply maximizing it.
 - **Note**: Only active if `force_max_surprisal` is `False`. Use this when you want distractors that are plausible but distinct, rather than extremely context-defying.
-
-### `force_max_surprisal`
-
-- **Boolean** | Default: `True`
-- If `True`, the engine will ignore the refined `match_surprisal` logic and always pick the candidate with the highest absolute surprisal from the qualified pool.
 
 ### `short_word_boost`
 
@@ -232,7 +228,7 @@ flowchart TD
 
 ### `early_position_count`
 
-- **Integer** | Default: `5`
+- **Integer** | Default: `2`
 - The number of tokens from the start of the sentence that receive the `early_position_boost`.
 
 ### `semantic_filter`

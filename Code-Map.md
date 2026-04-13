@@ -35,13 +35,10 @@ This page summarizes what each Python file does and whether it is core, optional
 | File | Role | Keep? |
 |---|---|---|
 | `assess_output.py` | Language-agnostic post-generation checker. | Yes | 
-| `final_validator.py` | Advanced audit tool for verifying linguistic categories in bulk. | Yes | 
 | `download_model.py` | Downloads local model files needed by this repo. | Yes |
 | `scripts/smoke_test.py` | Quick validation for parser/config/module wiring sanity checks. | Yes |
-| `scripts/ibexify.py` | Converts existing `delim` output files to Ibex format. | Optional |
-| `scripts/inspect_pos.py` | Database query tool to inspect linguistic tags for specific tokens. | Optional |
-| `scripts/rerun_item.py` | Developer tool to rerun the generation for a single item ID. | Optional |
-| `scripts/plot_*.py` | Visualization tools for frequency, length, and semantic distributions. | Optional |
+| `scripts/smoke_test.sh` | Shell wrapper for quick smoke validation. | Optional |
+| `ibexify.py` | Converts existing `delim` output files to Ibex format. | Optional |
 
 ## Pipeline Overview
 
