@@ -41,7 +41,7 @@ Open `wordfreq_distractor.py`. Scroll to the bottom and paste this **Inheritance
 class wordfreq_French_zipf_dict(wordfreq_dict):
     def __init__(self, params={}):
         super().__init__(params)
-        self.lang = "fr"                 # ✏️ ISO code
+        self.lang = "fr"                 
         min_zipf = float(params.get("min_zipf", 3.0))
         min_word_len = int(params.get("min_word_len", 3))
 
@@ -77,9 +77,40 @@ def get_thresholds_fr(words, params=None):
 
 ---
 
-## Step 3 — Parameters File
+## Step 3 — Infrastructure Registration
 
-Create `params_fr.txt` **in the project root directory** (where `distract.py` is located). Ensure `dictionary_class` and `threshold_name` match your new code.
+For high-quality results (POS tagging, proper noun filtering, and language-specific casing), you **must** register your new language code in `sentence_set.py`.
+
+### 1. Update `_detect_language(params)`
+Add your language code so the software identifies it correctly:
+```python
+# sentence_set.py
+def _detect_language(params):
+    lang = (params.get('language', '') or '').strip().lower()
+    if lang.startswith('fr'): return 'fr' # 👈 Add this
+    # ... existing de/ar/en checks ...
+```
+
+### 2. Update `_get_nlp_model(lang, params)`
+This enables the **Stanza/SpaCy** pipeline for your language:
+```python
+# sentence_set.py
+def _get_nlp_model(lang='de', params=None):
+    # ...
+    if lang_lower.startswith('fr'): # 👈 Add this
+        key = 'fr'
+    # ...
+    
+    # If using Stanza (Standard for most new languages):
+    if key in ('de', 'ar', 'fr'): # 👈 Add 'fr' here
+        # ... logic to load stanza pipeline ...
+```
+
+---
+
+## Step 4 — Parameters File
+
+Create `params_fr.txt` **in the project root directory**. Ensure `dictionary_class` and `threshold_name` match your new code.
 
 ```txt
 min_delta: 10
@@ -104,17 +135,22 @@ enforce_length_match: True
 
 ---
 
-## Step 4 — Optional: Adding a Linguistic Cache
+## Step 5 — Optional: High-Precision Casing
 
-To enable **Automated Proper Noun Filtering** or **Grammatical Category Matching** for your new language:
-1. Generate/Download a JSON file mapping `word -> UPOS_TAG`.
-2. Save to `models/french_code/french_pos_cache.json`.
-3. The software will auto-detect and use it if it follows the `wordfreq_English_zipf_dict` loading pattern.
+If your language has unique rules (like German noun capitalization), add a branch to `_normalize_distractor_token` in `sentence_set.py`:
+
+```python
+def _normalize_distractor_token(token, dict_obj, lang='de', ...):
+    if lang == 'fr':
+        # Add custom French casing logic here
+        pass
+```
 
 ---
 
-## Step 5 — Verification
+## Step 6 — Verification
 
+Run the pipeline with your new configuration:
 ```bash
 python distract.py -i french_sample.txt -o output_fr.txt -p params_fr.txt
 ```

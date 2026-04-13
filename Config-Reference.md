@@ -656,5 +656,3 @@ apply_postcase: False
 ```bash
 python assess_output.py -i <input.txt> -o <output.txt> -p <params.txt> --min-delta 0 --strict
 ```
-
-If you see many `Could not find enough distractors` warnings, reduce `num_to_test` first, then slightly lower lexical strictness. However, it does not lead the run to crash.

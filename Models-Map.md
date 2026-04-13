@@ -9,34 +9,66 @@ The following diagram illustrates how the models interact as a unified pipeline:
 
 ```mermaid
 flowchart TD
-    %% 1. Selection Layer
-    subgraph S1 [Retrieval & Selection Logic]
-        direction TB
-        Input[distract.py\nTarget Word] --> SH[Manual Overrides\nCheck pos_overrides.txt\nLinguistic Corrections]
-        SH -- Found --> Lock[Lock POS & Case]
-        SH -- Not Found --> Cache[Linguistic Database\n634k German words\nPOS Verification]
-    end
-
-    %% 2. Neural Verification Layer
-    subgraph S2 [Grammatical Validation]
-        direction TB
-        Cache -- Found --> Finish[Final Distractor]
-        Cache -- Not Found --> HanTa[HanTa Morphological Tagger\nHigh-Speed POS Check]
-        HanTa -- Tagged & Verified --> Update[Update Cache v2 (Append-Only)]
-        Update --> Finish
-    end
-
-    %% 3. Language Diversity Layer
-    subgraph S3 [Cross-Language Pipelines]
+    subgraph Inputs ["1. Input & Loading"]
         direction LR
-        EN[English\nSpaCy + gpt2-medium\nPre-loaded EN POS Database]
-        DE[German\nHybrid Stanza/HanTa + gerpt2\nLinguistic Database v2]
-        AR[Arabic\nFarasa + aragpt2-medium\nStem/Clitic Filtering]
+        InText["Target Word"]
+        LangHub{"Language Selection"}
+        Params["Parameters: min_delta, min_abs, match_noun_pos"]
+        
+        InText --> LangHub
+        LangHub --> Params
     end
 
-    Finish --> Ibex[PCI-Ibex Ready]
-    DE --> S1
-    S3 -.-> Input
+    subgraph Selection ["2. Tiered Retrieval Strategy"]
+        direction TB
+        T1["Tier 1: Zipf & Length Match"]
+        T2["Tier 2: Frequency Neighborhood Search"]
+        T3["Tier 3: Emergency Fallback to Cache Pools"]
+        
+        Params --> T1
+        T1 -- "Pool < Threshold" --> T2
+        T2 -- "Still Under-filled?" --> T3
+    end
+
+    subgraph Verification ["3. Linguistic Quality Gates"]
+        direction TB
+        Cache{"Linguistic Cache Check"}
+        
+        subgraph NLP_Gates ["Neural & Morphological Verification"]
+            direction LR
+            DE_Gate["HanTa + Stanza\n(German)"]
+            EN_Gate["SpaCy\n(English)"]
+            AR_Gate["Farasa + Stanza\n(Arabic)"]
+        end
+
+        Filters["PROPN Filter\nNoise Rejection\nGerman Noun Guard"]
+        
+        T1 & T2 & T3 --> Cache
+        Cache -- "Found" --> Filters
+        Cache -- "Not Found (DE)" --> DE_Gate
+        Cache -- "Not Found (EN)" --> EN_Gate
+        Cache -- "Not Found (AR)" --> AR_Gate
+        
+        DE_Gate & EN_Gate & AR_Gate --> Filters
+        DE_Gate & EN_Gate -.-> |"Verified New Tags"| Cache
+    end
+
+    subgraph Context ["4. Scorer"]
+        direction TB
+        GPT2["GPT-2 Contextual Surprisal Scorer\nBatch GPU processing"]
+        Rank["Rank by Implausibility\nMode A vs Mode B"]
+        
+        Filters --> GPT2 --> Rank
+    end
+
+    subgraph Finalize ["5. Post-Processing & Output"]
+        direction TB
+        Sem["fastText Semantic Dissimilarity Engine"]
+        Normalize["Casing Normalization\nGerman Orthography Rules"]
+        Export["Export: PCIbex or CSV"]
+        
+        Rank --> Sem --> Normalize --> Export
+    end
 ```
 
 ---

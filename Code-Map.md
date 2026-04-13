@@ -46,16 +46,16 @@ End-to-end flow from CLI invocation through distractor generation to output.
 
 ```mermaid
 flowchart TD
-    CLI[distract.py\nparse CLI args -i -o -p -f] --> SP[set_params.py\nload and validate params\nrequired: min_delta  min_abs  num_to_test]
-    SP --> RI[input.py  read_input\nparse CSV, tokenize, build Sentence_Set objects]
-    RI --> BD[main.py\nbuild dictionary object\ndictionary_loc.dictionary_class]
-    BD --> BM[main.py\nbuild model object\nmodel_loc.model_class]
-    BM --> LOOP[Loop over each Sentence_Set]
-    LOOP --> DM[do_model\nLM forward pass, store hidden states and probs]
-    DM --> DS[do_surprisals\ncompute per-token surprisal for real words]
-    DS --> ML[make_labels\ngroup tokens by label ID, run Stanza/spaCy POS if available]
-    ML --> DD[do_distractors\nposition 0: placeholder x or real word\npositions 1-N: choose_distractor per label]
-    DD --> CL[clean_up\nfree prob distributions and label objects]
+    CLI["distract.py\nparse CLI args -i -o -p -f"] --> SP["set_params.py\nload and validate params\nrequired: min_delta  min_abs  num_to_test"]
+    SP --> RI["input.py  read_input\nparse CSV, tokenize, build Sentence_Set objects"]
+    RI --> BD["main.py\nbuild dictionary object\ndictionary_loc.dictionary_class"]
+    BD --> BM["main.py\nbuild model object\nmodel_loc.model_class"]
+    BM --> LOOP["Loop over each Sentence_Set"]
+    LOOP --> DM["do_model\nLM forward pass, store hidden states and probs"]
+    DM --> DS["do_surprisal\ncompute per-token surprisal for real words"]
+    DS --> ML["make_labels\ngroup tokens by label ID, run Stanza/spaCy POS if available"]
+    ML --> DD["do_distractors\nposition 0: placeholder x or real word\npositions 1-N: choose_distractor per label"]
+    DD --> CL["clean_up\nfree prob distributions and label objects"]
     CL --> MORE{More Sentence_Sets?}
     MORE -- Yes --> LOOP
     MORE -- No --> FMT{outformat?}
