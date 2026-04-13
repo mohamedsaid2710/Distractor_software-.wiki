@@ -18,12 +18,11 @@ flowchart TD
     end
 
     %% 2. Neural Verification Layer
-    subgraph S2 [Neural Validation]
+    subgraph S2 [Grammatical Validation]
         direction TB
         Cache -- Found --> Finish[Final Distractor]
-        Cache -- Not Found --> Frame[Neutral Sentence Frame\n'Das ist ein ...']
-        Frame --> Stanza[Stanza Neural Pipeline\nHigh-Accuracy POS Tagging]
-        Stanza -- Tagged --> Update[Update Cache v2]
+        Cache -- Not Found --> HanTa[HanTa Morphological Tagger\nHigh-Speed POS Check]
+        HanTa -- Tagged & Verified --> Update[Update Cache v2 (Append-Only)]
         Update --> Finish
     end
 
@@ -31,7 +30,7 @@ flowchart TD
     subgraph S3 [Cross-Language Pipelines]
         direction LR
         EN[English\nSpaCy + gpt2-medium\nPre-loaded EN POS Database]
-        DE[German\nStanza + gerpt2\nLinguistic Database v2]
+        DE[German\nHybrid Stanza/HanTa + gerpt2\nLinguistic Database v2]
         AR[Arabic\nFarasa + aragpt2-medium\nStem/Clitic Filtering]
     end
 
@@ -58,9 +57,9 @@ flowchart TD
 A distractor must fit visually as a standalone token. Because GPT-2 only cares about sequence probabilities, we use native NLP libraries to strictly enforce rules.
 
 ### 🇩🇪 German: Neural POS Validation
-**Technology:** `german_pos_cache_v2.json` + Stanza Neural Tagger
-*   **Layer 1 (Linguistic Database):** Checks 634k tokens in $O(1)$ time. 
-*   **Layer 2 (Verification Pipeline):** Enforces morphological casing. If the token is a substantive (noun/proper noun), it is automatically capitalized.
+**Technology:** `german_pos_cache_v2.json` + HanoverTagger (HanTa) + Stanza Context Tagger
+*   **Layer 1 (Linguistic Database):** Checks over 634k verified tokens in $O(1)$ time. 
+*   **Layer 2 (Hybrid Verification Pipeline):** At load time, Input sentences are analyzed by Stanza. If a new word is found, the context-based POS tag from Stanza is cross-verified against HanTa's strict morphological dictionary. If both AI layers agree unconditionally, the word is permanently added to the cache. Distractor generation strictly relies on HanTa.
 
 ### 🇸🇦 Arabic: Morphological Segmentation
 **Technology:** QCRI's `farasapy`
@@ -93,7 +92,7 @@ sequenceDiagram
 
 ## ⚠️ Key Software Restrictions
 > [!WARNING]
-> **No Case Bias**: Never use `{}` placeholders for distractors in a way that biases the model. The **Neutral Framing** ("Das ist ein...") is mandatory for German accuracy.
+> **Append-Only Caching**: The German linguistic database (`german_pos_cache_v2.json`) operates strictly on an append-only basis during runtime to maximize performance and avoid writing unstable neural hallucination over verified offline data.
 
 > [!CAUTION]
 > **Database Maintenance**: During the scheduled audit, entries marked with low-confidence tags (e.g., `X`) are removed to prevent erroneous content from affecting experimental results.

@@ -319,7 +319,7 @@ flowchart TD
 - In the latest German pipeline, the **Manual POS Overrides** (shield logic) and the massive 634k `german_pos_cache_v2.json` make manual whitelisting unnecessary. The engine algorithmically searches across hundreds of thousands of pre-cached, appropriately cased tokens.
 - **Note:** Remains functional for English and Arabic but is usually unnecessary.
 
-> **German Casing Note:** Although `wordfreq` provides frequency scores, it does not provide grammatical POS tags. German token casing (*Haus*, *Tisch*, *Liebe*) is handled by `apply_postcase` in `sentence_set.py`. The system first cross-references the **Manual POS Overrides** (`pos_overrides.txt`) and then the comprehensive linguistic database (`german_pos_cache_v2.json`). If the token is entirely unknown, the system utilizes **Neutral Sentence Frames** (`"Das ist ein {word}."`) through Stanza AI to compute the linguistic category with ~99% accuracy.
+> **German Casing Note:** Although `wordfreq` provides frequency scores, it does not provide grammatical POS tags. German token casing (*Haus*, *Tisch*, *Liebe*) is handled by `apply_postcase` in `sentence_set.py`. The system first cross-references the **Manual POS Overrides** (`pos_overrides.txt`) and then the comprehensive linguistic database (`german_pos_cache_v2.json`). If the token is entirely unknown, the system utilizes the strict **HanTa** (Hannover Tagger) morphological dictionary to rapidly compute the linguistic category.
 
 
 ### `min_zipf`
@@ -387,7 +387,7 @@ flowchart TD
 ### `apply_postcase`
 
 - Controls in-memory casing normalization during distractor assembly in `sentence_set.py`.
-- **In German**: When enabled, it triggers the **Neutral Sentence Frame** logic (`"Das ist ein {word}."`). This forces the neural tagger to see the candidate in a syntactic position where nouns are expected, achieving ~99% casing accuracy.
+- **In German**: When enabled, it utilizes HanTa's morphologically-aware dictionary lookups (capitalizing the candidate before evaluation) accurately inferring if a token is fundamentally a substantive (noun/proper noun).
 - If omitted, auto-detection enables it for German-like configs.
 - Set explicitly to lock behavior:
   - `True`: always apply.
