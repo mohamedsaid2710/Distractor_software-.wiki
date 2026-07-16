@@ -19,7 +19,7 @@ source .venv/bin/activate  # (Optional) Activate for cleaner commands
 By default, models load from Hugging Face online. For air-gapped or offline use:
 
 ```bash
-python download_model.py --all
+python3 download_model.py --all
 ```
 
 Set `hf_model_name` in your parameter file to the local path (e.g., `models/benjamin-gerpt2`).
@@ -35,7 +35,7 @@ The primary entry point is **`distract.py`**.
 
 ### Standard Command
 ```bash
-python distract.py -i input.txt -o output.txt -p params_en.txt -f delim
+python3 distract.py -i input.txt -o output.txt -p params_en.txt -f delim
 ```
 
 ### CLI Arguments
@@ -53,7 +53,7 @@ python distract.py -i input.txt -o output.txt -p params_en.txt -f delim
 Use the validator to catch any linguistic giveaways or model errors before deploying to participants.
 
 ```bash
-python assess_output.py -i input.txt -o output.txt -p params_en.txt --min-delta 0 --strict
+python3 assess_output.py -i input.txt -o output.txt -p params_en.txt --min-delta 0 --strict
 ```
 
 ### What it checks:

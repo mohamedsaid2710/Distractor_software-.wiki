@@ -7,7 +7,7 @@ Follow these steps to integrate a new language into the distractor pipeline. Eve
 | Requirement | How to check |
 |---|---|
 | A **causal (GPT-2 style)** model | Masked models (BERT, RoBERTa) will **not** work |
-| Language in [`wordfreq`](https://github.com/rspeer/wordfreq) | `python -c "import wordfreq; print(list(wordfreq.available_languages()))"` |
+| Language in [`wordfreq`](https://github.com/rspeer/wordfreq) | `python3 -c "import wordfreq; print(list(wordfreq.available_languages()))"` |
 
 ---
 
@@ -22,12 +22,25 @@ __all__ = ["FrenchScorer"]
 ```
 
 ### `models/french_code/model.py`
-Copy `models/english_code/model.py` and change only these lines:
+All scoring logic lives in the shared `models/hf_scorer.py` base class — a new
+language adapter only declares its defaults:
 ```python
-class FrenchScorer(lang_model):
-    # Set default HF ID if none provided in params
-    model_name_param = params.get("hf_model_name", "asi/gpt-fr-cased-small")
+"""Hugging Face French causal-LM adapter for the Maze pipeline."""
+
+from models.hf_scorer import HFCausalScorer
+
+
+class FrenchScorer(HFCausalScorer):
+    LANG_NAME = "French"
+    DOWNLOAD_FLAG = "--french"
+    DEFAULT_MODEL = "asi/gpt-fr-cased-small"
+
+
+__all__ = ["FrenchScorer"]
 ```
+Override a method (e.g. `get_surprisal_from_hidden`) only if your language needs
+scoring behavior different from the shared multi-token summation — see
+`models/german_code/model.py` for an example.
 
 ---
 
@@ -152,5 +165,5 @@ def _normalize_distractor_token(token, dict_obj, lang='de', ...):
 
 Run the pipeline with your new configuration:
 ```bash
-python distract.py -i french_sample.txt -o output_fr.txt -p params_fr.txt
+python3 distract.py -i french_sample.txt -o output_fr.txt -p params_fr.txt
 ```

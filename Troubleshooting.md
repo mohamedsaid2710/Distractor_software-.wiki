@@ -52,9 +52,14 @@ If you see the word `Wort` explicitly in your output:
 
 ### Noun Casing Failures (German)
 If nouns are lowercase or non-nouns are capitalized:
+- **Stale cache tags (most common cause)**: the casing logic trusts `german_pos_cache_v2.json`; a noun stored there as VERB/ADJ will be lowercased. Back the file up, then re-verify every entry against HanTa with `python3 scripts/maintenance_de.py`.
 - **Stanza Frames**: Ensure your `language: "de"` is correctly set in params.
 - **Cache Missing**: The software relies on `german_pos_cache_v2.json`. Ensure this file exists in `models/german_code/`.
 - **Manual Overrides**: If a word categorization is persistently incorrect, manually add it to `pos_overrides.txt` to bypass neural tagging.
+
+### Nouns Over-Represented as Distractors (German)
+- Usually the same stale-cache problem in the opposite direction: real verbs/adjectives stored as `X` are rejected as candidates, starving the non-noun pool. Run `python3 scripts/maintenance_de.py`.
+- `PROPN`/`X` cache entries are automatically excluded from the emergency fallback pools, so junk fragments and proper names cannot fill the gap.
 
 ### Semantic Overlap (Synonyms)
 - **Fix**: Enable `semantic_filter: True` (requires fastText).

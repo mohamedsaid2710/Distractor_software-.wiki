@@ -45,28 +45,28 @@ source .venv/bin/activate  # (Optional) Activate for cleaner commands
 ### English
 
 ```bash
-python distract.py -i English_sample.txt -o output_en.txt -p params_en.txt -f delim
-python assess_output.py -i English_sample.txt -o output_en.txt -p params_en.txt --min-delta 0 --strict
+python3 distract.py -i English_sample.txt -o output_en.txt -p params_en.txt -f delim
+python3 assess_output.py -i English_sample.txt -o output_en.txt -p params_en.txt --min-delta 0 --strict
 ```
 
 ### German
 
 ```bash
-python distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f delim
-python assess_output.py -i german_sample.txt -o output_de.txt -p params_de.txt --min-delta 0 --strict
+python3 distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f delim
+python3 assess_output.py -i german_sample.txt -o output_de.txt -p params_de.txt --min-delta 0 --strict
 ```
 
 ### Arabic
 
 ```bash
-python distract.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt -f delim
-python assess_output.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt --min-delta 0 --strict
+python3 distract.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt -f delim
+python3 assess_output.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt --min-delta 0 --strict
 ```
 
 ### Offline Model Download (Optional)
 
 ```bash
-python download_model.py --all
+python3 download_model.py --all
 ```
 
 Then set `hf_model_name` in your params file to the local path (e.g., `models/benjamin-gerpt2`).

@@ -144,7 +144,7 @@ flowchart TD
 | `match_noun_pos` | bool | no | `False` | `sentence_set.py` | Enforces grammatical category matching between target and distractor. |
 | `len_tolerance` | int | no | `0` | `sentence_set.py` | Permissible character-length variance between target and distractor. |
 | `freq_tolerance` | float | no | `None` | `wordfreq_distractor.py` | Range for Zipf frequency matching. |
-| `max_freq_widen` | int | no | `9` | `wordfreq_distractor.py` | Maximum frequency expansion units for secondary retrieval stages. |
+| `max_freq_widen` | int | no | `9` | `wordfreq_distractor.py` | Maximum widening steps when the tight frequency band starves: the `[min_freq, max_freq]` window grows symmetrically by 1 natural-log unit (~0.43 Zipf) per step (retrieval TIER 1.25) before the neighborhood/emergency tiers engage. `0` disables widening. |
 | `semantic_filter` | bool | no | `False` | `sentence_set.py` | Enables semantic dissimilarity filtering using vector embeddings (fastText). |
 | `semantic_threshold` | float | no | `0.35` | `semantic_filter.py` | Maximum cosine similarity allowed between target and distractor. |
 |
@@ -316,7 +316,7 @@ flowchart TD
 
 - **DEPRECATED & SUPERSEDED** for German.
 - Previously a whitelist parameter utilized to provide short verbs/adverbs to the distractor pool. 
-- In the latest German pipeline, the **Manual POS Overrides** (shield logic) and the massive 634k `german_pos_cache_v2.json` make manual whitelisting unnecessary. The engine algorithmically searches across hundreds of thousands of pre-cached, appropriately cased tokens.
+- In the latest German pipeline, the **Manual POS Overrides** (shield logic) and the verified `german_pos_cache_v2.json` (~35k entries, growing append-only) make manual whitelisting unnecessary. The engine algorithmically searches across tens of thousands of pre-cached, appropriately cased tokens.
 - **Note:** Remains functional for English and Arabic but is usually unnecessary.
 
 > **German Casing Note:** Although `wordfreq` provides frequency scores, it does not provide grammatical POS tags. German token casing (*Haus*, *Tisch*, *Liebe*) is handled by `apply_postcase` in `sentence_set.py`. The system first cross-references the **Manual POS Overrides** (`pos_overrides.txt`) and then the comprehensive linguistic database (`german_pos_cache_v2.json`). If the token is entirely unknown, the system utilizes the strict **HanTa** (Hannover Tagger) morphological dictionary to rapidly compute the linguistic category.
@@ -408,7 +408,7 @@ flowchart TD
 - **Global toggle**: Active for any language where POS taggers are enabled (`en`, `de`, `ar`).
 - `True`: Ensures that target nouns are matched with noun distractors, adjectives to adjectives, etc. Forms a POS fallback cascade if an exact match is missing.
 - **Accuracy**: Uses **Stanford NLP (Stanza)** for highly precise morphological tagging of German words entirely in isolation, preventing contextual and formatting bias.
-- Requires `stanza` to be installed (see `requirements.txt`). This will automatically download the heavy neural models required for German upon first run.
+- Requires `stanza` to be installed (declared in `pyproject.toml`, installed by `uv sync`). This will automatically download the heavy neural models required for German upon first run.
 
 ### `len_tolerance`
 
@@ -654,5 +654,5 @@ apply_postcase: False
 ### 6.5 Validation Command (for all presets)
 
 ```bash
-python assess_output.py -i <input.txt> -o <output.txt> -p <params.txt> --min-delta 0 --strict
+python3 assess_output.py -i <input.txt> -o <output.txt> -p <params.txt> --min-delta 0 --strict
 ```

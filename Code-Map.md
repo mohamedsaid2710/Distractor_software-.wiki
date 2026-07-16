@@ -22,12 +22,13 @@ This page summarizes what each Python file does and whether it is core, optional
 
 | File | Role | Keep? |
 |---|---|---|
-| `models/english_code/model.py` | Hugging Face English scorer adapter (`openai-community/gpt2-medium`). | Yes |
-| `models/german_code/model.py` | Hugging Face German scorer adapter (`benjamin/gerpt2`). | Yes |
+| `models/hf_scorer.py` | `HFCausalScorer` — ALL shared Hugging Face scoring logic (loading, surprisal, batch scoring). The language adapters below are thin subclasses of it. | Yes |
+| `models/english_code/model.py` | English adapter: defaults only (`openai-community/gpt2-medium`). | Yes |
+| `models/german_code/model.py` | German adapter: gerpt2 defaults, `HF_TOKEN` support, legacy `batch_size` key, and a German-specific first-subtoken `get_surprisal_from_hidden`. | Yes |
+| `models/arabic_code/model.py` | Arabic adapter: defaults only (`aubmindlab/aragpt2-medium`). | Yes |
 | `models/english_code/__init__.py` | Exports `EnglishScorer` for clean imports. | Yes |
-| `models/german_code/__init__.py` | Package marker for `german_code`. | Yes |
-| `models/arabic_code/model.py` | Hugging Face Arabic scorer adapter (`aubmindlab/aragpt2-medium`). | Yes |
-| `models/arabic_code/__init__.py` | Package marker for `arabic_code`. | Yes |
+| `models/german_code/__init__.py` | Exports `GermanScorer`. | Yes |
+| `models/arabic_code/__init__.py` | Exports `ArabicScorer`. | Yes |
 | `models/__init__.py` | Package marker for `models/`. | Yes |
 
 ## Support / Utility Scripts
@@ -55,14 +56,11 @@ flowchart TD
     DM --> DS["do_surprisal\ncompute per-token surprisal for real words"]
     DS --> ML["make_labels\ngroup tokens by label ID, run Stanza/spaCy POS if available"]
     ML --> DD["do_distractors\nposition 0: placeholder x or real word\npositions 1-N: choose_distractor per label"]
-    DD --> CL["clean_up\nfree prob distributions and label objects"]
+    DD --> SAVE["output.py  append_results\nincremental save of this item\n(delim CSV row or Ibex JS tuple)"]
+    SAVE --> CL["clean_up\nfree prob distributions and label objects"]
     CL --> MORE{More Sentence_Sets?}
     MORE -- Yes --> LOOP
-    MORE -- No --> FMT{outformat?}
-    FMT -- delim --> SD[output.py  save_delim\nwrite semicolon-delimited CSV]
-    FMT -- ibex --> SI[output.py  save_ibex\nwrite Ibex Maze JS tuples]
-    SD --> DONE[Done]
-    SI --> DONE
+    MORE -- No --> DONE[Done\noutput was written incrementally,\nso a crash loses at most one item]
 ```
 
 ### Note On Repeated Distractors Within An Item Set

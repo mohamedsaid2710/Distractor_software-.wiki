@@ -90,8 +90,10 @@ A distractor must fit visually as a standalone token. Because GPT-2 only cares a
 
 ### 🇩🇪 German: Neural POS Validation
 **Technology:** `german_pos_cache_v2.json` + HanoverTagger (HanTa) + Stanza Context Tagger
-*   **Layer 1 (Linguistic Database):** Checks over 634k verified tokens in $O(1)$ time. 
+*   **Layer 1 (Linguistic Database):** Checks ~35k verified tokens in $O(1)$ time (the cache grows append-only with every run).
 *   **Layer 2 (Hybrid Verification Pipeline):** At load time, Input sentences are analyzed by Stanza. If a new word is found, the context-based POS tag from Stanza is cross-verified against HanTa's strict morphological dictionary. If both AI layers agree unconditionally, the word is permanently added to the cache. Distractor generation strictly relies on HanTa.
+*   **Pool hygiene:** entries tagged `PROPN` (proper-noun giveaways) or `X` (junk/unknown) are kept in the cache as rejection markers but are excluded from the emergency fallback pools — they can never be served as distractors.
+*   **Scheduled audit:** run `python3 scripts/maintenance_de.py` periodically to re-verify every cached tag against HanTa (a July 2026 audit corrected ~15% stale tags that caused lowercased-noun output and noun over-representation). The script rewrites the cache in place — back it up first (it is gitignored).
 
 ### 🇸🇦 Arabic: Morphological Segmentation
 **Technology:** QCRI's `farasapy`
