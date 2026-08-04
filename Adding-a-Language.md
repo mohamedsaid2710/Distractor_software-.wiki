@@ -7,7 +7,7 @@ Follow these steps to integrate a new language into the distractor pipeline. Eve
 | Requirement | How to check |
 |---|---|
 | A **causal (GPT-2 style)** model | Masked models (BERT, RoBERTa) will **not** work |
-| Language in [`wordfreq`](https://github.com/rspeer/wordfreq) | `python3 -c "import wordfreq; print(list(wordfreq.available_languages()))"` |
+| Language in [`wordfreq`](https://github.com/rspeer/wordfreq) | `uv run python -c "import wordfreq; print(list(wordfreq.available_languages()))"` |
 
 ---
 
@@ -41,6 +41,14 @@ __all__ = ["FrenchScorer"]
 Override a method (e.g. `get_surprisal_from_hidden`) only if your language needs
 scoring behavior different from the shared multi-token summation — see
 `models/german_code/model.py` for an example.
+
+The three class attributes are all the base class needs:
+
+| Attribute | Used for |
+|---|---|
+| `LANG_NAME` | Log and error messages ("Initializing French Scorer…"). |
+| `DOWNLOAD_FLAG` | The `download_model.py` flag suggested in offline-load errors. Declaring it here does **not** create the flag — add the model to the `MODELS` dict and an `--french` argument in `download_model.py` if you want offline download to work. |
+| `DEFAULT_MODEL` | Hugging Face model ID used when params omit `hf_model_name`. |
 
 ---
 
@@ -161,9 +169,38 @@ def _normalize_distractor_token(token, dict_obj, lang='de', ...):
 
 ---
 
-## Step 6 — Verification
+## Step 6 — Exclude List
 
-Run the pipeline with your new configuration:
+Create `exclude_fr.txt` in the project root and point `exclude_words` at it. It may
+start empty, but it is the intended place for every bad distractor you find:
+
+```txt
+# one word per line, matched case-insensitively; # starts a comment
+```
+
+Generated distractors can contain offensive terms. The fix is always to add them
+here, never to filter in code.
+
+---
+
+## Step 7 — Verification
+
+Run the smoke test first — it byte-compiles your new module and parses your new
+params file, catching wiring mistakes without loading a model:
+
 ```bash
-python3 distract.py -i french_sample.txt -o output_fr.txt -p params_fr.txt
+bash scripts/smoke_test.sh
+```
+
+Add `params_fr.txt` and `french_sample.txt` to `PARAM_FILES` / `SAMPLE_FILES` in
+`scripts/smoke_test.py` so CI covers them.
+
+Then run the pipeline:
+```bash
+uv run python distract.py -i french_sample.txt -o output_fr.txt -p params_fr.txt
+```
+
+And assess the result:
+```bash
+uv run python assess_output.py -i french_sample.txt -o output_fr.txt -p params_fr.txt --min-delta 0 --strict
 ```

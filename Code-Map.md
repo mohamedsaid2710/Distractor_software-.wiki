@@ -35,11 +35,41 @@ This page summarizes what each Python file does and whether it is core, optional
 
 | File | Role | Keep? |
 |---|---|---|
-| `assess_output.py` | Language-agnostic post-generation checker. | Yes | 
-| `download_model.py` | Downloads local model files needed by this repo. | Yes |
-| `scripts/smoke_test.py` | Quick validation for parser/config/module wiring sanity checks. | Yes |
-| `scripts/smoke_test.sh` | Shell wrapper for quick smoke validation. | Optional |
-| `ibexify.py` | Converts existing `delim` output files to Ibex format. | Optional |
+| `assess_output.py` | Language-agnostic post-generation checker. | Yes |
+| `download_model.py` | Downloads the three GPT-2 models into `models/` for offline use (`--english`, `--german`, `--arabic`, `--all`). | Yes |
+| `scripts/smoke_test.py` | The only test CI runs: byte-compiles the whole tree (including `models/`) and checks that every params and sample file parses. | Yes |
+| `scripts/smoke_test.sh` | Shell wrapper; prefers `.venv/bin/python`, honours `$PYTHON`. | Yes |
+| `ibexify.py` | Converts an existing `delim` output file to Ibex format (`-i`, `-o`). | Optional |
+
+## POS Cache Maintenance Scripts
+
+The POS caches are the persisted "absolute truth" for tagged words. These scripts
+re-verify them against the taggers and rewrite them in place.
+
+| File | Role | Keep? |
+|---|---|---|
+| `scripts/maintenance_de.py` | Re-verifies every entry in `german_pos_cache_v2.json` against HanTa. Unresolvable words are written back as `X` (a rejection marker), not deleted. | Yes |
+| `scripts/maintenance_en.py` | Same for `english_pos_cache.json` via spaCy `en_core_web_lg`. | Yes |
+| `scripts/maintenance_ar.py` | Same for `arabic_pos_cache.json` via Farasa. | Yes |
+
+## Data Files
+
+| File | Role |
+|---|---|
+| `models/german_code/german_pos_cache_v2.json` | ~35k verified German POS tags. Tracked in git since v1.0.1. |
+| `models/english_code/english_pos_cache.json` | Pre-tagged English vocabulary. |
+| `models/arabic_code/arabic_pos_cache.json` | Pre-tagged Arabic vocabulary. |
+| `exclude_en.txt`, `exclude_de.txt`, `exclude_ar.txt` | Per-language banned-word lists. Expanding these is the intended fix for bad distractors. |
+| `pos_overrides.txt` | Optional manual POS overrides. **Not shipped** — create it if you need it. |
+| `params_en.txt`, `params_de.txt`, `params_ar.txt` | Per-language configuration; this is what wires a language together. |
+
+## Plotting / Analysis Helpers
+
+| File | Role | Keep? |
+|---|---|---|
+| `scripts/plot_frequency_scatter.py` | Target vs. distractor Zipf frequency scatter. | Optional |
+| `scripts/plot_length_scatter.py` | Target vs. distractor length scatter. | Optional |
+| `scripts/plot_semantic_histogram.py` | Distribution of target–distractor cosine similarities. | Optional |
 
 ## Pipeline Overview
 
@@ -53,7 +83,7 @@ flowchart TD
     BD --> BM["main.py\nbuild model object\nmodel_loc.model_class"]
     BM --> LOOP["Loop over each Sentence_Set"]
     LOOP --> DM["do_model\nLM forward pass, store hidden states and probs"]
-    DM --> DS["do_surprisal\ncompute per-token surprisal for real words"]
+    DM --> DS["do_surprisals\ncompute per-token surprisal for real words"]
     DS --> ML["make_labels\ngroup tokens by label ID, run Stanza/spaCy POS if available"]
     ML --> DD["do_distractors\nposition 0: placeholder x or real word\npositions 1-N: choose_distractor per label"]
     DD --> SAVE["output.py  append_results\nincremental save of this item\n(delim CSV row or Ibex JS tuple)"]

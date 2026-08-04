@@ -19,7 +19,7 @@ source .venv/bin/activate  # (Optional) Activate for cleaner commands
 By default, models load from Hugging Face online. For air-gapped or offline use:
 
 ```bash
-python3 download_model.py --all
+uv run python download_model.py --all
 ```
 
 Set `hf_model_name` in your parameter file to the local path (e.g., `models/benjamin-gerpt2`).
@@ -35,10 +35,10 @@ The primary entry point is **`distract.py`**.
 
 ### Standard Command
 ```bash
-python3 distract.py -i input.txt -o output.txt -p params_en.txt -f delim
+uv run python distract.py -i input.txt -o output.txt -p params_en.txt -f delim
 ```
 
-### CLI Arguments
+### CLI Arguments (`distract.py`)
 | Argument | Required | Meaning |
 |---|---|---|
 | `-i`, `--input` | yes | Input file path. |
@@ -53,27 +53,80 @@ python3 distract.py -i input.txt -o output.txt -p params_en.txt -f delim
 Use the validator to catch any linguistic giveaways or model errors before deploying to participants.
 
 ```bash
-python3 assess_output.py -i input.txt -o output.txt -p params_en.txt --min-delta 0 --strict
+uv run python assess_output.py -i English_sample.txt -o output_en.txt -p params_en.txt --min-delta 0 --strict
 ```
 
+> [!IMPORTANT]
+> `assess_output.py` **reads both files and writes neither.** The flags do not mean
+> what they mean in `distract.py`:
+>
+> | Flag | In `distract.py` | In `assess_output.py` |
+> |---|---|---|
+> | `-i` | input sentences | input sentences (same file) |
+> | `-o` | file to write | the **already-generated** output file to check |
+>
+> So you pass the *same* `-i` you used for generation, and the `-o` you generated.
+> Results are printed to the terminal.
+
+### CLI Arguments (`assess_output.py`)
+| Argument | Required | Meaning |
+|---|---|---|
+| `-i`, `--input` | yes | Original input sentence file. |
+| `-o`, `--output` | yes | Generated `delim` file to assess. |
+| `-p`, `--params` | no | Params file used for generation. Default: `params_en.txt`. Note: `--params`, not `--parameters`. |
+| `--min-delta` | no | Required minimum `surprisal(distractor) − surprisal(target)`. Defaults to the params value. |
+| `--min-abs` | no | Required minimum absolute surprisal. Defaults to the params value. |
+| `--max-examples` | no | How many failing examples to print. Default: `12`. |
+| `--strict` | no | Exit non-zero if any failure is found (useful in scripts). |
+
 ### What it checks:
-- **Length Matching**: Confirms distractors match target character length.
-*   **Surprisal Margin**: Ensures `delta = surprisal(distr) - surprisal(target)` meets your threshold.
-- **Placeholder Policy**: Validates `x-x-x` at position 0.
+- **Length Matching**: Confirms distractors match target character length (honours `len_tolerance`).
+- **Surprisal Margin**: Ensures `delta = surprisal(distractor) − surprisal(target)` meets your threshold.
+- **Absolute Surprisal**: Ensures each distractor clears `min_abs`.
+- **Placeholder Policy**: Validates `x-x-x` at position 0 when `first_token_placeholder: True`.
+- **Casing**: Checks `match_casing_only` compliance where enabled.
+- **Banned words**: Flags distractors that appear in the `exclude_*.txt` list.
+- **Frequency**: Checks the Zipf band when `freq_tolerance` is set.
+
+> [!NOTE]
+> Assessment re-runs the language model over your input sentences to recompute
+> target surprisals, so it needs the same model and roughly the same runtime
+> profile as generation.
 
 ---
 
 ## 5. Input File Format
-Accepted input is a semicolon-delimited text file (e.g., `german_sample.txt`):
+
+Columns are `tag;id;sentence[;labels]`. Semicolon is the normal delimiter; commas
+are also auto-detected, and a header row is skipped if one is present.
+
+The shipped samples omit the labels column entirely:
+
+```csv
+sample;1;Das ist ein Test.
+sample;2;Die Katze saß auf der Matte.
+```
+
+With explicit labels:
 
 ```csv
 sample;1;The cat sat on the mat.;0 1 2 3 4 5
 sample;2;Maria bought flowers for Sunday.;0 1 2 3 4
 ```
 
-*   **Tag/ID**: Used for item identification in PCIbex.
-*   **Sentence**: The target sentence.
-*   **Labels** (Optional): If missing, token indices are auto-generated.
+*   **Tag**: condition label; becomes column 1 of the PCIbex item.
+*   **ID**: item number. **Rows sharing an ID form one `Sentence_Set`.**
+*   **Sentence**: the target sentence. Tokenization is Unicode-aware, so punctuation
+    does not produce extra tokens.
+*   **Labels** (optional): one integer per token, space-separated. If omitted, token
+    indices are generated automatically.
+
+> [!IMPORTANT]
+> **Why labels matter for counterbalanced designs.** Within one item ID, a distractor
+> is chosen **once per label** and then reused across every condition row sharing that
+> label. This is what keeps a Latin-square design comparable: the four condition
+> variants of an item show the same distractor sequence, so distractor identity is not
+> confounded with condition. Give matching positions the same label across conditions.
 
 ---
 

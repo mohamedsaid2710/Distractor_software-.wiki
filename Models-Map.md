@@ -93,11 +93,16 @@ A distractor must fit visually as a standalone token. Because GPT-2 only cares a
 *   **Layer 1 (Linguistic Database):** Checks ~35k verified tokens in $O(1)$ time (the cache grows append-only with every run).
 *   **Layer 2 (Hybrid Verification Pipeline):** At load time, Input sentences are analyzed by Stanza. If a new word is found, the context-based POS tag from Stanza is cross-verified against HanTa's strict morphological dictionary. If both AI layers agree unconditionally, the word is permanently added to the cache. Distractor generation strictly relies on HanTa.
 *   **Pool hygiene:** entries tagged `PROPN` (proper-noun giveaways) or `X` (junk/unknown) are kept in the cache as rejection markers but are excluded from the emergency fallback pools — they can never be served as distractors.
-*   **Scheduled audit:** run `python3 scripts/maintenance_de.py` periodically to re-verify every cached tag against HanTa (a July 2026 audit corrected ~15% stale tags that caused lowercased-noun output and noun over-representation). The script rewrites the cache in place — back it up first (it is gitignored).
+*   **Scheduled audit:** run `uv run python scripts/maintenance_de.py` periodically to re-verify every cached tag against HanTa (a July 2026 audit corrected ~15% of stale tags — 5,278 of 34,754 entries — that caused lowercased-noun output and noun over-representation). The script rewrites the cache in place. The cache is **tracked in git** as of v1.0.1, so `git diff` shows exactly what the audit changed and `git checkout --` reverts it; no manual backup needed.
+
+> [!IMPORTANT]
+> The audit changes distractor selection. German output generated before and after
+> a cache audit is not comparable — record which release produced your stimuli.
 
 ### 🇸🇦 Arabic: Morphological Segmentation
-**Technology:** QCRI's `farasapy`
-*   **Function:** Identifies and identifies functional clitics (e.g., `و+`, `ف+`, `ب+`) to ensure the distractor base reflects the target's morphological structure.
+**Technology:** QCRI's `farasapy` (candidate tagging) + Stanza (input-sentence context)
+*   **Function:** Identifies functional clitics (e.g., `و+`, `ف+`, `ب+`) so the distractor base reflects the target's morphological structure.
+*   **Division of labour:** Stanza tags the *input sentences* in context, exactly as it does for German; Farasa tags the *candidate pool* in isolation. Farasa tags are mapped to Universal POS, and anything unmappable becomes `X` and is rejected.
 
 ---
 
@@ -129,7 +134,7 @@ sequenceDiagram
 > **Append-Only Caching**: The German linguistic database (`german_pos_cache_v2.json`) operates strictly on an append-only basis during runtime to maximize performance and avoid writing unstable neural hallucination over verified offline data.
 
 > [!CAUTION]
-> **Database Maintenance**: During the scheduled audit, entries marked with low-confidence tags (e.g., `X`) are removed to prevent erroneous content from affecting experimental results.
+> **Database Maintenance**: The scheduled audit *retags* every entry rather than deleting any. Words HanTa cannot resolve are written back as `X`, which acts as a permanent rejection marker: `X` and `PROPN` entries stay in the cache but are never served as distractors. This is why the cache size stays roughly constant across audits even when thousands of tags change.
 
 ---
 

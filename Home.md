@@ -5,7 +5,7 @@ Maze-style distractor stimulus generator for psycholinguistic experiments in Eng
 
 | Feature | Details |
 |---------|---------|
-| **Languages** | English (`gpt2-medium`), German (`benjamin/gerpt2`), Arabic (`aragpt2-medium`) |
+| **Languages** | English (`gpt2-medium` + spaCy `en_core_web_lg`), German (`benjamin/gerpt2` + HanTa & Stanza), Arabic (`aragpt2-medium` + Farasa & Stanza) |
 | **Output formats** | `delim` (semicolon table) and `ibex` (PCIbex-ready lines) |
 | **CLI entry point** | `distract.py` |
 | **Model source** | Hugging Face hub (online) or local directories (offline) |
@@ -22,7 +22,7 @@ Maze-style distractor stimulus generator for psycholinguistic experiments in Eng
 - **Semantic dissimilarity filtering**: Optional fastText embeddings ensure distractors come from unrelated semantic domains, rejecting near-synonyms and semantic neighbors.
 - **Grammar & Casing**: Support for German Noun Capitalization and part-of-speech filtering.
 - **Frequency matching** — distractors fall within a tight Zipf frequency band (`freq_tolerance`)
-- **Proper-noun filtering** — `exclude_propn_candidates` uses Stanza/spaCy POS tags (English and German)
+- **Proper-noun filtering** — `exclude_propn_candidates` uses the per-language POS tagger (spaCy for English, HanTa/Stanza for German, Farasa/Stanza for Arabic)
 - **Arabic diacritics** — tashkeel stripped for consistent frequency lookups and matching
 - **Repeat control** — `max_repeat` limits reuse of the same distractor across items
 
@@ -45,28 +45,28 @@ source .venv/bin/activate  # (Optional) Activate for cleaner commands
 ### English
 
 ```bash
-python3 distract.py -i English_sample.txt -o output_en.txt -p params_en.txt -f delim
-python3 assess_output.py -i English_sample.txt -o output_en.txt -p params_en.txt --min-delta 0 --strict
+uv run python distract.py -i English_sample.txt -o output_en.txt -p params_en.txt -f delim
+uv run python assess_output.py -i English_sample.txt -o output_en.txt -p params_en.txt --min-delta 0 --strict
 ```
 
 ### German
 
 ```bash
-python3 distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f delim
-python3 assess_output.py -i german_sample.txt -o output_de.txt -p params_de.txt --min-delta 0 --strict
+uv run python distract.py -i german_sample.txt -o output_de.txt -p params_de.txt -f delim
+uv run python assess_output.py -i german_sample.txt -o output_de.txt -p params_de.txt --min-delta 0 --strict
 ```
 
 ### Arabic
 
 ```bash
-python3 distract.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt -f delim
-python3 assess_output.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt --min-delta 0 --strict
+uv run python distract.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt -f delim
+uv run python assess_output.py -i arabic_sample.txt -o output_ar.txt -p params_ar.txt --min-delta 0 --strict
 ```
 
 ### Offline Model Download (Optional)
 
 ```bash
-python3 download_model.py --all
+uv run python download_model.py --all
 ```
 
 Then set `hf_model_name` in your params file to the local path (e.g., `models/benjamin-gerpt2`).
