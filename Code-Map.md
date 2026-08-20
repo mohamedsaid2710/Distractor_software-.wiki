@@ -11,10 +11,11 @@ This page summarizes what each Python file does and whether it is core, optional
 | `sentence_set.py` | Core distractor-selection logic, scoring loop integration, and casing normalization. | Yes |
 | `wordfreq_distractor.py` | Dictionary backends; manages linguistic database lookups and manual overrides. | Yes |
 | `semantic_filter.py` | fastText vector similarity engine for semantic dissimilarity checks. | Yes |
-| `output.py` | Writes `delim` and `ibex` outputs. | Yes |
+| `output.py` | Writes `delim` and `ibex` outputs (one shared `ibex_line` formatter, JSON-escaped), plus the `<output>.report.csv` quality sidecar and its end-of-run summary. | Yes |
 | `set_params.py` | Loads parameter files and validates required keys. | Yes |
-| `limit_repeats.py` | Prevents over-reuse of distractor words across items. | Yes |
-| `utils.py` | Punctuation/case helpers; manages absolute path resolution for models/caches. | Yes |
+| `limit_repeats.py` | Prevents over-reuse of distractor words across items, above `repeat_exempt_max_len` characters. | Yes |
+| `utils.py` | Punctuation helpers (`strip_punct`, `copy_punct` — combining-mark aware, so Arabic harakat are not treated as punctuation), `ordered_unique` for hash-stable de-duplication, and `resolve_repo_path` so bare filenames from a params file resolve from any working directory. | Yes |
+| `build_lexicon.py` | Builds the read-only POS lexicon artifact for one language (`--lang {en,de,ar}`, `--dry-run`). Generation never writes POS tags; this is the only thing that does. | Yes |
 | `lang_model.py` | Interface/base class for model adapters. | Yes |
 | `distractor.py` | Base classes used by dictionary implementations. | Yes |
 
@@ -37,28 +38,44 @@ This page summarizes what each Python file does and whether it is core, optional
 |---|---|---|
 | `assess_output.py` | Language-agnostic post-generation checker. | Yes |
 | `download_model.py` | Downloads the three GPT-2 models into `models/` for offline use (`--english`, `--german`, `--arabic`, `--all`). | Yes |
-| `scripts/smoke_test.py` | The only test CI runs: byte-compiles the whole tree (including `models/`) and checks that every params and sample file parses. | Yes |
+| `tests/` | 138 unit tests, none of which need model weights: frequency band and neighbourhood search, input delimiter and tokenization, German casing, the Farasa tag parser, Arabic diacritics, path resolution, repeat limits, the lexicon artifact, the report sidecar. Run with `uv run python -m pytest -q`. | Yes |
+| `scripts/smoke_test.py` | Byte-compiles the whole tree (including `models/`) and checks that every params and sample file parses. | Yes |
 | `scripts/smoke_test.sh` | Shell wrapper; prefers `.venv/bin/python`, honours `$PYTHON`. | Yes |
 | `ibexify.py` | Converts an existing `delim` output file to Ibex format (`-i`, `-o`). | Optional |
 
-## POS Cache Maintenance Scripts
+## The POS Lexicon
 
-The POS caches are the persisted "absolute truth" for tagged words. These scripts
-re-verify them against the taggers and rewrite them in place.
+POS tags are a **read-only input** to generation, held in a versioned artifact per
+language and rebuilt only by an explicit command:
 
-| File | Role | Keep? |
-|---|---|---|
-| `scripts/maintenance_de.py` | Re-verifies every entry in `german_pos_cache_v2.json` against HanTa. Unresolvable words are written back as `X` (a rejection marker), not deleted. | Yes |
-| `scripts/maintenance_en.py` | Same for `english_pos_cache.json` via spaCy `en_core_web_lg`. | Yes |
-| `scripts/maintenance_ar.py` | Same for `arabic_pos_cache.json` via Farasa. | Yes |
+```bash
+python build_lexicon.py --lang de            # --dry-run reports without writing
+```
+
+Each artifact carries a `_meta` stamp (tagger, tagger version, build date, word count)
+so an output file can be traced to the lexicon that produced it.
+
+This replaced a cache that generation wrote to itself — at the end of every run and
+twice more mid-run — **append-only**, so a wrong tag could never be corrected and each
+run's tagging fed the next run's candidate pools. Of 17 proper nouns that leaked into a
+sample German run, 14 were recorded there as ADV/VERB/NUM/ADJ while the current tagger
+calls every one of them PROPN.
+
+`load_pos_lexicon()` prefers the artifact and falls back to the legacy cache when it is
+absent, which keeps a machine with no taggers installed (cluster, Colab) working.
+Deleting an artifact reverts to the legacy file, so a rebuild is always reversible.
+
+The `scripts/maintenance_{en,de,ar}.py` scripts and the legacy `*_pos_cache.json` files
+still exist but are no longer part of the run path; `build_lexicon.py` supersedes them.
 
 ## Data Files
 
 | File | Role |
 |---|---|
-| `models/german_code/german_pos_cache_v2.json` | ~35k verified German POS tags. Tracked in git since v1.0.1. |
-| `models/english_code/english_pos_cache.json` | Pre-tagged English vocabulary. |
-| `models/arabic_code/arabic_pos_cache.json` | Pre-tagged Arabic vocabulary. |
+| `models/german_code/german_pos_lexicon.json` | German POS lexicon artifact (~35k tags, HanTa + a Stanza cross-check on proper nouns). |
+| `models/english_code/english_pos_lexicon.json` | English POS lexicon artifact (~28k tags, spaCy). |
+| `models/arabic_code/arabic_pos_lexicon.json` | Arabic POS lexicon artifact (~44k tags, Farasa). |
+| `models/*_code/*_pos_cache.json` | Legacy caches. Fallback only, when no artifact is present. |
 | `exclude_en.txt`, `exclude_de.txt`, `exclude_ar.txt` | Per-language banned-word lists. Expanding these is the intended fix for bad distractors. |
 | `pos_overrides.txt` | Optional manual POS overrides. **Not shipped** — create it if you need it. |
 | `params_en.txt`, `params_de.txt`, `params_ar.txt` | Per-language configuration; this is what wires a language together. |

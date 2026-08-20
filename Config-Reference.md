@@ -114,7 +114,7 @@ flowchart TD
 | `force_max_surprisal` | bool | no | `False` | `sentence_set.py` | Switches between Mode A and Mode B. **Both modes respect `min_abs` and `min_delta`.** |
 | `absolute_threshold_only` | bool | no | `False` | `sentence_set.py` | Use `min_abs` alone for threshold. |
 | `match_surprisal` | bool | no | `False` | `sentence_set.py` | Mode A only: choose candidate closest to target mean surprisal. |
-| `max_repeat` | int | no | `0` | `main.py`, `limit_repeats.py` | Global reuse cap for distractor forms across all items (`0` completely disables the cap, allowing infinite repeats). |
+| `max_repeat` | int | no | `0` | `main.py`, `limit_repeats.py` | Global reuse cap for distractor forms across all items (`0` disables the cap). **Words at or below `repeat_exempt_max_len` characters are exempt** — see that key. |
 | `allow_banned_fallback` | bool | no | `False` | `sentence_set.py` | If `True`, final fallback may reuse words that already reached `max_repeat` (legacy behavior). |
 | `early_position_boost` | float | no | `0` | `sentence_set.py` | Extra surprisal added to thresholds for early sentence positions (positions 1 through `early_position_count`). Addresses the known issue of plausible distractors at the start of sentences where the LM has little context. |
 | `early_position_count` | int | no | `2` | `sentence_set.py` | Number of word positions (after the placeholder) that receive the `early_position_boost`. |
@@ -143,8 +143,16 @@ flowchart TD
 | `exclude_propn_candidates` | bool | no | `False` | `sentence_set.py` | Filters candidates categorized as proper nouns (PROPN). |
 | `match_noun_pos` | bool | no | `False` | `sentence_set.py` | Enforces grammatical category matching between target and distractor. |
 | `len_tolerance` | int | no | `0` | `sentence_set.py` | Permissible character-length variance between target and distractor. |
-| `freq_tolerance` | float | no | `None` | `wordfreq_distractor.py` | Range for Zipf frequency matching. |
-| `max_freq_widen` | int | no | `9` | `wordfreq_distractor.py` | Maximum widening steps when the tight frequency band starves: the `[min_freq, max_freq]` window grows symmetrically by 1 natural-log unit (~0.43 Zipf) per step (retrieval TIER 1.25) before the neighborhood/emergency tiers engage. `0` disables widening. |
+| `freq_tolerance` | float | no | `1.0` | `wordfreq_distractor.py` | Half-width in Zipf units of the distractor frequency band, centred on the target. `null` restores the old fixed wide band (Zipf 1.30–4.78, extended to include the target). The default used to be "absent", and the absent branch computed a **zero-width** band for any target below Zipf 4.78 — most content words — which starved the tight-band search on every English and Arabic run. |
+| `min_pool_size` | int | no | `60` | `wordfreq_distractor.py` | **The difficulty dial.** Retrieval stops relaxing (widening the band, extending the length window, falling back to emergency pools) once the pool reaches this size. It trades frequency matching against implausibility directly: a bigger pool can only be filled by leaving the frequency band, and the words outside it are rarer and so higher-surprisal. Each params file carries the measured curve. |
+| `freq_widen_step` | float | no | `0.1` | `wordfreq_distractor.py` | Zipf units added to each side of the band per widening step. With `max_freq_widen: 9` the worst case is ±0.9 Zipf beyond `freq_tolerance`. |
+| `pool_size_factor` | float | no | `2.0` with a POS filter, else `1.0` | `wordfreq_distractor.py` | How many candidates to gather relative to `num_to_test`, used only to size the neighbourhood requests. It no longer drives when the tiers fire; `min_pool_size` does. |
+| `min_abs_short` | float | no | `min_abs` | `sentence_set.py` | Absolute surprisal floor for targets at or below `short_word_max_len`. A flat `min_abs` is unreachable for function words: English `min_abs: 25` asks for p ≤ 3e-8, which no function word achieves in a plausible slot. For these targets implausibility comes from syntactic category — the pool is already split NOUN / !NOUN — not from extreme surprisal. |
+| `seed` | int/null | no | `12345` | `main.py` | Pins every RNG used in selection, so the same input and seed give byte-identical output. `null` restores the old nondeterministic behaviour. |
+| `write_report` | bool | no | `True` | `main.py`, `output.py` | Write `<output>.report.csv` beside the stimuli, with per-position length, frequency band membership, achieved vs required surprisal, pool size, widening steps and which relaxation was used. The `delim`/`ibex` files are unaffected. |
+| `context_window` | int/null | no | `null` (full) | `models/hf_scorer.py` | Left-context tokens used when scoring, for **both** targets and candidates. Targets previously got up to 1023 tokens while candidates were capped at a hardcoded 64, and the two numbers met in the threshold arithmetic. |
+| `repeat_exempt_max_len` | int | no | `4` | `main.py`, `sentence_set.py` | Words this long or shorter are exempt from `max_repeat`. Set to `0` to enforce it at every length; short targets may then run out of admissible candidates. |
+| `max_freq_widen` | int | no | `9` | `wordfreq_distractor.py` | Maximum widening steps when the band starves. Each step grows `[min_freq, max_freq]` symmetrically by `freq_widen_step` **Zipf** units. This used to be 1 natural-log unit (~0.43 Zipf) per step, so nine steps widened the band by ±3.9 Zipf — effectively unbounded. `0` disables widening. |
 | `semantic_filter` | bool | no | `False` | `sentence_set.py` | Enables semantic dissimilarity filtering using vector embeddings (fastText). |
 | `semantic_threshold` | float | no | `0.35` | `semantic_filter.py` | Maximum cosine similarity allowed between target and distractor. |
 
@@ -304,7 +312,7 @@ These are accepted but should not be used in new params files.
 
 ### `first_token_placeholder`
 
-- `True`: First token is a placeholder matching the exact length of the original word (`x`, `x-x`, `x-x-x`). This safely bypasses all capitalization and part-of-speech logics.
+- `True`: the first token is a fixed `x-x-x` placeholder, the standard Maze convention. It safely bypasses all capitalization and part-of-speech logic. It is **not** length-matched: it used to emit one `x` per character joined by hyphens, which renders at 2n-1 characters — 19 for a 10-letter target.
 - `False`: First position gets a real distractor word.
 
 ### `enforce_length_match`
@@ -329,7 +337,7 @@ These are accepted but should not be used in new params files.
 - In the latest German pipeline, the **Manual POS Overrides** (shield logic) and the verified `german_pos_cache_v2.json` (~35k entries, growing append-only) make manual whitelisting unnecessary. The engine algorithmically searches across tens of thousands of pre-cached, appropriately cased tokens.
 - **Note:** Remains functional for English and Arabic but is usually unnecessary.
 
-> **German Casing Note:** Although `wordfreq` provides frequency scores, it does not provide grammatical POS tags. German token casing (*Haus*, *Tisch*, *Liebe*) is handled by `apply_postcase` in `sentence_set.py`. The system first cross-references the **Manual POS Overrides** (`pos_overrides.txt`) and then the comprehensive linguistic database (`german_pos_cache_v2.json`). If the token is entirely unknown, the system utilizes the strict **HanTa** (Hannover Tagger) morphological dictionary to rapidly compute the linguistic category.
+> **German Casing Note:** Although `wordfreq` provides frequency scores, it does not provide grammatical POS tags. German token casing (*Haus*, *Tisch*, *Liebe*) is handled by `apply_postcase` in `sentence_set.py`. The system first cross-references the **Manual POS Overrides** (`pos_overrides.txt`) and then the prebuilt POS lexicon (`models/german_code/german_pos_lexicon.json`, rebuilt with `build_lexicon.py --lang de`; the legacy `german_pos_cache_v2.json` is the fallback when no artifact is present). If the token is entirely unknown, the system utilizes the strict **HanTa** (Hannover Tagger) morphological dictionary to rapidly compute the linguistic category.
 
 
 ### `min_zipf`
@@ -392,7 +400,7 @@ These are accepted but should not be used in new params files.
 ### `apply_postcase`
 
 - Controls in-memory casing normalization during distractor assembly in `sentence_set.py`.
-- **In German**: When enabled, it utilizes HanTa's morphologically-aware dictionary lookups (capitalizing the candidate before evaluation) accurately inferring if a token is fundamentally a substantive (noun/proper noun).
+- **In German**: When enabled, it uses HanTa's morphologically-aware dictionary lookups, capitalizing the candidate before evaluation — capitalisation is the signal HanTa needs to recognise a proper noun. Note that capitalising a *verb* yields a nominalised infinitive (`NNI`), so the lowercase reading is consulted for exactly those two tags; see `hanta_upos()`.
 - If omitted, auto-detection enables it for German-like configs.
 - Set explicitly to lock behavior:
   - `True`: always apply.
@@ -414,7 +422,7 @@ These are accepted but should not be used in new params files.
 
 - **Global toggle**: Active for any language where POS taggers are enabled (`en`, `de`, `ar`).
 - `True`: Ensures that target nouns are matched with noun distractors, adjectives to adjectives, etc. Forms a POS fallback cascade if an exact match is missing.
-- **Accuracy**: Uses **Stanford NLP (Stanza)** for highly precise morphological tagging of German words entirely in isolation, preventing contextual and formatting bias.
+- **Accuracy**: German candidate tagging uses **HanTa** morphological analysis (Stanza is used for input-sentence context, and as a cross-check on proper nouns when the lexicon is built). Tags come from the prebuilt lexicon artifact; see `build_lexicon.py`.
 - Requires `stanza` to be installed (declared in `pyproject.toml`, installed by `uv sync`). This will automatically download the heavy neural models required for German upon first run.
 
 ### `len_tolerance`
@@ -492,69 +500,27 @@ These are practical starting presets you can copy, run, and then tune.
 
 ### 6.1 German Optimized Preset (Validated Accuracy)
 
-This is the validated configuration shipped as **`params_de.txt`** — the reference
-setup for German Maze tasks. It balances tight linguistic control with high
-contextual implausibility. `params_de.txt` in the repository is the source of
-truth; the copy below is reproduced for reference.
+**`params_de.txt` in the repository IS this preset — read it there.**
 
-```txt
-# required
-min_delta: 8
-min_abs: 15
-num_to_test: 2000
+It used to be reproduced in full here, and the two drifted apart exactly as you
+would expect: `CLAUDE.md` says not to restate German's values outside the file,
+while this page held a stale copy of all of them. A reader could not tell which
+was current. The file is the source of truth; nothing is duplicated below.
 
-# selection mode
-force_max_surprisal: True
-match_surprisal: False
-absolute_threshold_only: False
-
-# linguistic & POS matching
-language: "de"
-match_casing_only: True
-len_tolerance: 1
-min_zipf: 3.0
-short_word_min_zipf: 2.8
-short_word_boost: 5
-short_word_max_len: 3
-freq_tolerance: 1.0
-min_word_len: 2
-exclude_propn_candidates: True
-enforce_length_match: True
-apply_postcase: True
-
-# semantic filtering
-semantic_filter: True
-semantic_threshold: 0.35
-
-# model & hardware
-hf_model_name: "benjamin/gerpt2"
-device: "cuda"
-model_batch_size: 1024
-nlp_batch_size: 2000
-chunk_size: 1024
-
-# lexical quality
-exclude_words: "exclude_de.txt"
-
-# position & repeat settings
-early_position_boost: 20
-early_position_count: 5
-first_token_placeholder: True
-max_repeat: 1
-allow_banned_fallback: False
-
-# wiring
-dictionary_loc: "wordfreq_distractor"
-dictionary_class: "wordfreq_German_zipf_dict"
-threshold_loc: "wordfreq_distractor"
-threshold_name: "get_thresholds_de"
-model_loc: "models.german_code.model"
-model_class: "GermanScorer"
+```bash
+# See the current values, with the reasoning in the comments:
+cat params_de.txt
 ```
 
-> `num_to_test: 2000` is tuned for a GPU. On CPU, lower it (and the three batch
-> sizes) or a single run will take hours — see the commented CPU profile inside
-> `params_de.txt`.
+What makes it the German reference setup, in prose rather than values: Mode B
+selection (`force_max_surprisal: True`) so the most implausible admissible
+candidate wins rather than the first passing one; `match_casing_only: True` so
+casing mirrors the target and cannot fail open on a lexicon miss; a length
+tolerance of one character, because German compounds make exact matching too
+restrictive; and a large `num_to_test`, which is tuned for a GPU — on CPU, lower
+it and the three batch sizes or a single run will take hours (see the commented
+CPU profile inside the file).
+
 
 ### 6.2 German Mode A (faster, threshold-first)
 

@@ -83,7 +83,19 @@ uv run python assess_output.py -i English_sample.txt -o output_en.txt -p params_
 - **Length Matching**: Confirms distractors match target character length (honours `len_tolerance`).
 - **Surprisal Margin**: Ensures `delta = surprisal(distractor) − surprisal(target)` meets your threshold.
 - **Absolute Surprisal**: Ensures each distractor clears `min_abs`.
-- **Placeholder Policy**: Validates `x-x-x` at position 0 when `first_token_placeholder: True`.
+- **Placeholder Policy**: Validates the fixed `x-x-x` at position 0 when `first_token_placeholder: True`. A placeholder at any *other* position means that slot could not be filled with a real word; it is flagged `is_placeholder` in the quality report and needs attention.
+
+### The quality report
+
+Every run writes `<output>.report.csv` beside the stimuli (`write_report: True`) and
+prints a summary. One row per position: target and distractor with their lengths and
+Zipf frequencies, the declared frequency band and whether the distractor is inside it,
+the achieved surprisal against the threshold it had to clear, the pool size, how far
+the band was widened, and which relaxation (if any) produced the word.
+
+This is what lets a methods section state how many items met the criteria, and what
+lets a borderline item be found and replaced. Without it a distractor that came out of
+the fallback cascade is indistinguishable from one that met every constraint.
 - **Casing**: Checks `match_casing_only` compliance where enabled.
 - **Banned words**: Flags distractors that appear in the `exclude_*.txt` list.
 - **Frequency**: Checks the Zipf band when `freq_tolerance` is set.

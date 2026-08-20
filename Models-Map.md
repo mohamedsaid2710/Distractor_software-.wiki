@@ -89,11 +89,15 @@ flowchart TD
 A distractor must fit visually as a standalone token. Because GPT-2 only cares about sequence probabilities, we use native NLP libraries to strictly enforce rules.
 
 ### 🇩🇪 German: Neural POS Validation
-**Technology:** `german_pos_cache_v2.json` + HanoverTagger (HanTa) + Stanza Context Tagger
+**Technology:** `german_pos_lexicon.json` + HanoverTagger (HanTa) + Stanza Context Tagger
 *   **Layer 1 (Linguistic Database):** Checks ~35k verified tokens in $O(1)$ time (the cache grows append-only with every run).
 *   **Layer 2 (Hybrid Verification Pipeline):** At load time, Input sentences are analyzed by Stanza. If a new word is found, the context-based POS tag from Stanza is cross-verified against HanTa's strict morphological dictionary. If both AI layers agree unconditionally, the word is permanently added to the cache. Distractor generation strictly relies on HanTa.
 *   **Pool hygiene:** entries tagged `PROPN` (proper-noun giveaways) or `X` (junk/unknown) are kept in the cache as rejection markers but are excluded from the emergency fallback pools — they can never be served as distractors.
-*   **Scheduled audit:** run `uv run python scripts/maintenance_de.py` periodically to re-verify every cached tag against HanTa (a July 2026 audit corrected ~15% of stale tags — 5,278 of 34,754 entries — that caused lowercased-noun output and noun over-representation). The script rewrites the cache in place. The cache is **tracked in git** as of v1.0.1, so `git diff` shows exactly what the audit changed and `git checkout --` reverts it; no manual backup needed.
+*   **Rebuild, don't audit:** `uv run python build_lexicon.py --lang de` regenerates the whole lexicon from the current tagger. The old in-place audit script existed because the cache was append-only and could not correct itself; a rebuild makes that unnecessary. The build writes a NEW artifact (`german_pos_lexicon.json`) and leaves the legacy cache untouched, so it is reversible by deleting one file, and `--dry-run` reports what would change without writing.
+
+    The German build takes a second opinion from Stanza on proper nouns, because neither tagger is sufficient alone: over the 34,592-word lexicon the two agree on 3,802, HanTa alone finds 535 more (alonso, daphne, kev, sobotka), Stanza alone finds 1,514 more (itzehoe, pofalla, mclaren, grote, pabst). A proper noun in the output is a giveaway — the participant can pick the real word without reading it — so the build takes the union, at a cost of ~535 words HanTa mislabels (hefe, volt, futsal), 1.5% of the lexicon.
+
+    Arabic gets no second opinion: Farasa's tagset has no PROPN at all (محمد and مصر both come back NOUN) and Stanza returns `X` for names *and* for ordinary common nouns like بيت when given a bare word with no context. **Arabic proper-noun leakage is therefore unmeasured, not zero** — it needs a gazetteer, not a tagger.
 
 > [!IMPORTANT]
 > The audit changes distractor selection. German output generated before and after
@@ -131,7 +135,7 @@ sequenceDiagram
 
 ## ⚠️ Key Software Restrictions
 > [!WARNING]
-> **Append-Only Caching**: The German linguistic database (`german_pos_cache_v2.json`) operates strictly on an append-only basis during runtime to maximize performance and avoid writing unstable neural hallucination over verified offline data.
+> **Append-Only Caching**: The German linguistic database (`german_pos_lexicon.json`) operates strictly on an append-only basis during runtime to maximize performance and avoid writing unstable neural hallucination over verified offline data.
 
 > [!CAUTION]
 > **Database Maintenance**: The scheduled audit *retags* every entry rather than deleting any. Words HanTa cannot resolve are written back as `X`, which acts as a permanent rejection marker: `X` and `PROPN` entries stay in the cache but are never served as distractors. This is why the cache size stays roughly constant across audits even when thousands of tags change.

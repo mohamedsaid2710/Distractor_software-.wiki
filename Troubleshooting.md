@@ -52,37 +52,69 @@ If the run crashes with "CUDA error: out of memory":
 
 ## 3. Output Logic Issues
 
-### `FALLBACK Stage N` warnings in the log
-Selection drops through six named stages when the candidate pool cannot satisfy
-the thresholds. Stages 1–4 are routine; **Stages 5 and 6 are worth acting on**:
+### Read the quality report first
+Every run writes `<output>.report.csv` and prints a summary. Before changing any
+parameter, look at which criterion is actually failing — they pull against each
+other, so "fixing" the wrong one makes the output worse:
 
-| Stage | Meaning |
-|---|---|
-| 1 | Relaxed pool (surprisal threshold dropped) |
-| 2 | Full-dictionary exact-length search |
-| 3 | Relaxed length matching |
-| 4 | Extended frequency & length search |
-| 5 | Emergency pool — up to 800 random words |
-| 6 | Desperation mode — any word from the pool |
+```
+    all positions          n=47   length 44/47  frequency 29/47  surprisal 38/47  relaxed 9/47
+    content (Zipf<=6)      n=31   length 31/31  frequency 29/31  surprisal 25/31  relaxed 7/31
+    function (Zipf>6)      n=16   length 13/16  frequency  1/16  surprisal 16/16  relaxed 0/16
+```
 
-**Fixes**, in order of preference: raise `len_tolerance` to `1`, lower `min_zipf`
-slightly, raise `max_freq_widen`, or lower `num_to_test`. If the target is very
-long (>14 characters) the dictionary simply may not hold a length match.
+The two groups characteristically fail in opposite directions. Content words are
+frequency-matched but can miss the surprisal floor. High-frequency function words
+clear the floor easily and **cannot** be frequency-matched: there are very few
+two- and three-letter words at Zipf 7, and they are all other function words.
+That is a property of the language, not a misconfiguration.
 
-### "Could not find a word to meet threshold for item …"
-- **Status**: non-fatal. The chosen distractor is the best available candidate, but
-  it did not clear `min_abs` / `min_delta`. The logged surprisal tells you by how
-  much it missed.
-- **Recommendation**: lower `min_abs`/`min_delta`, raise `num_to_test`, or relax
-  `min_zipf`. Then re-check with `assess_output.py`.
+The `relaxation` column names which constraint was loosened for each position, so a
+borderline item can be found and replaced rather than silently shipped.
 
-### Missing POS caches
-- English: ensure `models/english_code/english_pos_cache.json` exists — it avoids
-  expensive runtime spaCy tagging of every candidate.
-- German: ensure `models/german_code/german_pos_cache_v2.json` exists. It is
-  **tracked in the repository** as of v1.0.1, so a clean clone always has it; if it
-  is missing, restore it with `git checkout -- models/german_code/`.
-- Arabic: `models/arabic_code/arabic_pos_cache.json`.
+### Too many positions "relaxed"
+Selection relaxes in named steps only when nothing admissible is left. In order of
+preference:
+
+1. **Lower `min_pool_size`** — the difficulty dial. Retrieval stops relaxing once
+   the pool reaches this size, so a smaller value keeps the frequency band tight
+   and a larger one buys higher-surprisal candidates. Each params file carries the
+   measured curve.
+2. Raise `len_tolerance` to `1`.
+3. Lower `min_abs`, or `min_abs_short` for short targets specifically.
+4. Lower `min_zipf` slightly.
+
+If the target is very long (>14 characters) the dictionary may simply hold no
+length match; English and Arabic clamp targets at 15 characters, German does not.
+
+### "no candidate met the surprisal threshold"
+- **Status**: non-fatal. The distractor came from the fallback cascade. The message
+  names the item and label, and the report's `used_fallback` and `relaxation`
+  columns mark the position.
+- **Fix**: as above. `min_abs_short` exists because a flat absolute floor is
+  unreachable for function words — English `min_abs: 25` asks for p ≤ 3e-8.
+
+### "no admissible candidate at any relaxation"
+- **Status**: this one needs attention. The position emitted the `x-x-x` placeholder
+  because no real word survived even the loosest admissibility, and it is flagged
+  `is_placeholder` in the report. Earlier versions emitted the literal string
+  `"wort"`/`"word"` here, which reads as a genuine distractor and corrupted the item
+  silently.
+- **Fix**: usually an over-tight `len_tolerance` combined with a rare target length,
+  or an exclude list that removed the whole pool.
+
+### Missing or stale POS lexicon
+POS tags come from `models/*_code/*_pos_lexicon.json`, built by `build_lexicon.py`.
+Generation never writes them.
+
+```bash
+uv run python build_lexicon.py --lang de     # --dry-run to see what would change
+```
+
+If no artifact is present the loader falls back to the legacy `*_pos_cache.json` and
+says so on stdout. That fallback keeps a machine with no taggers working, but the
+legacy files were written append-only and cannot self-correct — rebuild when you
+can. Deleting an artifact reverts to the legacy file.
 
 ---
 
@@ -90,9 +122,20 @@ long (>14 characters) the dictionary simply may not hold a length match.
 
 ### Noun Casing Failures (German)
 If nouns are lowercase or non-nouns are capitalized:
-- **Stale cache tags (most common cause)**: the casing logic trusts `german_pos_cache_v2.json`; a noun stored there as VERB/ADJ will be lowercased. Re-verify every entry against HanTa with `uv run python scripts/maintenance_de.py`. The script rewrites the cache in place; since the file is tracked, `git diff` shows exactly what changed and `git checkout --` undoes it.
-- **Stanza Frames**: Ensure your `language: "de"` is correctly set in params.
-- **Cache Missing**: The software relies on `german_pos_cache_v2.json` in `models/german_code/`.
+- **Use `match_casing_only: True`** (the default in `params_de.txt`). It mirrors the
+  target's capitalisation, which is grammatical because the candidate pool is already
+  split NOUN / !NOUN for the slot — and unlike the POS route it **cannot fail open on
+  a lexicon miss**. Failing open is what produced lowercased nouns: an unknown word
+  defaults to "not a noun", i.e. lowercase, even in a noun slot.
+- **Stale lexicon tags**: with `match_casing_only: False` the casing logic trusts the
+  POS lexicon, so a noun stored as VERB/ADJ is lowercased. Rebuild with
+  `uv run python build_lexicon.py --lang de`. The build writes a new artifact and
+  leaves the legacy cache untouched, so it is reversible by deleting one file.
+- **Note on the target**: mirroring reproduces the *input's* casing. If a stimulus
+  file writes a German noun in lowercase, its distractor will be lowercase too. That
+  is deliberate — a casing mismatch between the two Maze alternatives is a visual
+  giveaway — but it means input casing errors propagate.
+- **Language not set**: ensure `language: "de"` is set in the params file.
 - **Manual Overrides**: If a word categorization is persistently incorrect, add it to the manual-overrides file to bypass neural tagging. **This file is not shipped — create it yourself** at the path given by `pos_overrides` (default: `pos_overrides.txt` in the repo root), one `word POS` pair per line:
   ```txt
   # word  UPOS
@@ -102,7 +145,7 @@ If nouns are lowercase or non-nouns are capitalized:
   A missing file is not an error; it is simply skipped.
 
 ### Nouns Over-Represented as Distractors (German)
-- Usually the same stale-cache problem in the opposite direction: real verbs/adjectives stored as `X` are rejected as candidates, starving the non-noun pool. Run `uv run python scripts/maintenance_de.py`.
+- Usually the same stale-lexicon problem in the opposite direction: real verbs and adjectives stored as `X` are rejected as candidates, starving the non-noun pool. Rebuild with `uv run python build_lexicon.py --lang de`. This was a real defect until 2026-08-20: capitalising a German verb before tagging (necessary to detect proper nouns) makes HanTa return `NNI`, a nominalised infinitive, which was not in the STTS map and so became `X` — 3,064 words of the German lexicon, now 180.
 - `PROPN`/`X` cache entries are automatically excluded from the emergency fallback pools, so junk fragments and proper names cannot fill the gap.
 
 ### Semantic Overlap (Synonyms)
