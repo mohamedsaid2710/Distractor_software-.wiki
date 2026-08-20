@@ -120,6 +120,24 @@ can. Deleting an artifact reverts to the legacy file.
 
 ## 4. Linguistic Quality
 
+### Demonyms and geopolitical terms in the output
+
+`italian`, `soviet`, `libyan`, `dresdner`, `عراقية` — these are adjectives, not proper
+nouns, so no POS filter removes them, and they make poor Maze distractors for the same
+reason a proper noun does.
+
+For **English**, `build_lexicon.py --lang en` marks anything spaCy's NER labels `NORP`
+(nationalities, religious and political groups) as PROPN, so `exclude_propn_candidates`
+removes it. On the shipped sample that took such terms from 7 of 47 positions to 0, and
+a probe of 14 demonyms against 9 ordinary words found 12 with no false positives.
+
+**German and Arabic have no equivalent check** — `dresdner` and `erfurter` still appear.
+`exclude_de.txt` / `exclude_ar.txt` are the mechanism there.
+
+NER does not catch everything even in English (`isis` is tagged a common noun). Add
+individual words to `exclude_{en,de,ar}.txt`; that is the intended fix, in every
+language.
+
 ### Noun Casing Failures (German)
 If nouns are lowercase or non-nouns are capitalized:
 - **Use `match_casing_only: True`** (the default in `params_de.txt`). It mirrors the
