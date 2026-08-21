@@ -80,14 +80,6 @@ still exist but are no longer part of the run path; `build_lexicon.py` supersede
 | `pos_overrides.txt` | Optional manual POS overrides. **Not shipped** — create it if you need it. |
 | `params_en.txt`, `params_de.txt`, `params_ar.txt` | Per-language configuration; this is what wires a language together. |
 
-## Plotting / Analysis Helpers
-
-| File | Role | Keep? |
-|---|---|---|
-| `scripts/plot_frequency_scatter.py` | Target vs. distractor Zipf frequency scatter. | Optional |
-| `scripts/plot_length_scatter.py` | Target vs. distractor length scatter. | Optional |
-| `scripts/plot_semantic_histogram.py` | Distribution of target–distractor cosine similarities. | Optional |
-
 ## Pipeline Overview
 
 End-to-end flow from CLI invocation through distractor generation to output.
