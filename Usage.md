@@ -1,152 +1,100 @@
-# Usage Guide: Generation & Assessment
-
-This guide covers the standard workflow for installing dependencies, generating distractors, and validating output quality.
-
-## 1. Install Dependencies (Standard)
-
-We use **`uv`** for extremely fast and reproducible environment management.
+## 1. Install
 
 ```bash
-# Install uv if you haven't already: https://github.com/astral-sh/uv
 uv sync
-source .venv/bin/activate  # (Optional) Activate for cleaner commands
 ```
 
----
+This installs everything for all three languages. PyTorch comes from the CUDA 11.8
+index, which has wheels for **x86-64 Linux and Windows only**; on a Mac install
+PyTorch for your platform first. The CUDA build also runs without a GPU.
 
-## 2. Optional Offline Model Download
+## 2. Download the models (optional)
 
-By default, models load from Hugging Face online. For air-gapped or offline use:
+Models download on the first run. To fetch them beforehand (before a Colab or cluster
+job), give the params file you will use; only what it needs is downloaded:
 
 ```bash
-uv run python download_model.py --all
+uv run python tools/download_models.py -p config/params_de.txt --dry-run   # list with sizes
+uv run python tools/download_models.py -p config/params_de.txt             # download
 ```
 
-Set `hf_model_name` in your parameter file to the local path (e.g., `models/benjamin-gerpt2`).
+That is the language model, Stanza (German, Arabic) and, if `semantic_filter: True`,
+the fastText vectors (~7 GB per language, into `~/.fasttext/`).
 
-### 2.1 FastText Semantic Filtering (Optional)
-Requires `fasttext` and 16GB+ RAM. Models download automatically on the first run where `semantic_filter: True` is enabled.
-
----
-
-## 3. Generate Distractors
-
-The primary entry point is **`distract.py`**. 
-
-### Standard Command
-```bash
-uv run python distract.py -i input.txt -o output.txt -p params_en.txt -f delim
-```
-
-### CLI Arguments (`distract.py`)
-| Argument | Required | Meaning |
-|---|---|---|
-| `-i`, `--input` | yes | Input file path. |
-| `-o`, `--output` | yes | Output file path. |
-| `-p`, `--parameters`| no | Params file path. Default: `params_en.txt`. |
-| `-f`, `--format` | no | Output format: `delim` or `ibex`. Default: `delim`. |
-
----
-
-## 4. Assess Output Quality
-
-Use the validator to catch any linguistic giveaways or model errors before deploying to participants.
+## 3. Run
 
 ```bash
-uv run python assess_output.py -i English_sample.txt -o output_en.txt -p params_en.txt --min-delta 0 --strict
+uv run python run_pipeline.py -i input.txt -o output.txt -p config/params_en.txt
 ```
 
-> [!IMPORTANT]
-> `assess_output.py` **reads both files and writes neither.** The flags do not mean
-> what they mean in `distract.py`:
->
-> | Flag | In `distract.py` | In `assess_output.py` |
-> |---|---|---|
-> | `-i` | input sentences | input sentences (same file) |
-> | `-o` | file to write | the **already-generated** output file to check |
->
-> So you pass the *same* `-i` you used for generation, and the `-o` you generated.
-> Results are printed to the terminal.
+| Option | Meaning |
+|---|---|
+| `-i` | input file (required) |
+| `-o` | output file (required) |
+| `-p` | params file; it sets the language (required) |
+| `-f` | `delim` (default) or `ibex` |
+| `--allow-tagger-fallback` | if a POS lexicon is missing, continue with the tagger without asking |
 
-### CLI Arguments (`assess_output.py`)
-| Argument | Required | Meaning |
-|---|---|---|
-| `-i`, `--input` | yes | Original input sentence file. |
-| `-o`, `--output` | yes | Generated `delim` file to assess. |
-| `-p`, `--params` | no | Params file used for generation. Default: `params_en.txt`. Note: `--params`, not `--parameters`. |
-| `--min-delta` | no | Required minimum `surprisal(distractor) − surprisal(target)`. Defaults to the params value. |
-| `--min-abs` | no | Required minimum absolute surprisal. Defaults to the params value. |
-| `--max-examples` | no | How many failing examples to print. Default: `12`. |
-| `--strict` | no | Exit non-zero if any failure is found (useful in scripts). |
+The run stops with a labelled error (`ERROR [params file]: ...`) when a setting, the
+input, a model or the lexicon is wrong. If single items fail, the others are still
+written and the run exits with code 5, listing the missing item ids.
 
-### What it checks:
-- **Length Matching**: Confirms distractors match target character length (honours `len_tolerance`).
-- **Surprisal Margin**: Ensures `delta = surprisal(distractor) − surprisal(target)` meets your threshold.
-- **Absolute Surprisal**: Ensures each distractor clears `min_abs`.
-- **Placeholder Policy**: Validates the fixed `x-x-x` at position 0 when `first_token_placeholder: True`. A placeholder at any *other* position means that slot could not be filled with a real word; it is flagged `is_placeholder` in the quality report and needs attention.
+## 4. Input
+
+One sentence per line, semicolon-separated:
+
+```
+tag;item_id;sentence[;labels]
+```
+
+```
+exp_a;1;The lawyer who called the judge left early.
+exp_b;1;The lawyer who the judge called left early.
+```
+
+- **tag**: condition; becomes column 1 of the PCIbex item.
+- **item_id**: rows with the same id share their distractors, so the conditions of
+  an item show the same distractor sequence.
+- **labels** (optional): one number per word. Within an item, a distractor is chosen
+  once per label. Give corresponding positions in different conditions the same label.
+  Without labels, words are numbered by position.
+- A header line is skipped only if its 2nd column is `id` and its 3rd starts with
+  `sentence`.
+
+## 5. Output
+
+- **`delim`**: `tag;item_id;sentence;distractors;labels`.
+- **`ibex`**: one PCIbex line per sentence (see [[Ibex Integration]]).
+- The first word always gets `x-x-x` (`first_token_placeholder: True`), because it
+  has no context to score against.
 
 ### The quality report
 
-Every run writes `<output>.report.csv` beside the stimuli (`write_report: True`) and
-prints a summary. One row per position: target and distractor with their lengths and
-Zipf frequencies, the declared frequency band and whether the distractor is inside it,
-the achieved surprisal against the threshold it had to clear, the pool size, how far
-the band was widened, and which relaxation (if any) produced the word.
+Every run also writes `<output>.report.csv`, one row per word:
 
-This is what lets a methods section state how many items met the criteria, and what
-lets a borderline item be found and replaced. Without it a distractor that came out of
-the fallback cascade is indistinguishable from one that met every constraint.
-- **Casing**: Checks `match_casing_only` compliance where enabled.
-- **Banned words**: Flags distractors that appear in the `exclude_*.txt` list.
-- **Frequency**: Checks the Zipf band when `freq_tolerance` is set.
+| Column | Meaning |
+|---|---|
+| `item_id`, `label`, `position` | where the word is |
+| `target`, `distractor` | the word and its distractor |
+| `target_len`, `distractor_len`, `len_delta`, `len_ok` | lengths, and whether they match within `len_tolerance` |
+| `target_zipf`, `distractor_zipf`, `zipf_delta` | frequencies (Zipf) |
+| `band_min_zipf`, `band_max_zipf`, `in_band` | the frequency band the distractor had to fall in |
+| `target_surprisal`, `achieved_surprisal`, `threshold`, `meets_threshold` | surprisal in bits, and whether the distractor reached its threshold |
+| `pool_size`, `freq_widen_steps` | how many candidates there were, and how often the band was widened |
+| `pos_filter` | the POS rule applied (`unknown` if the target had no tag) |
+| `used_fallback`, `relaxation` | empty if every criterion was met; otherwise the fallback step used |
+| `is_placeholder` | `x-x-x` because no admissible word existed |
 
-> [!NOTE]
-> Assessment re-runs the language model over your input sentences to recompute
-> target surprisals, so it needs the same model and roughly the same runtime
-> profile as generation.
+A summary is printed at the end of the run. Check rows with a `relaxation` before
+using the stimuli.
 
----
+## 6. Check an output file
 
-## 5. Input File Format
-
-Columns are `tag;id;sentence[;labels]`. Semicolon is the normal delimiter; commas
-are also auto-detected, and a header row is skipped if one is present.
-
-The shipped samples omit the labels column entirely:
-
-```csv
-sample;1;Das ist ein Test.
-sample;2;Die Katze saß auf der Matte.
+```bash
+uv run python tools/assess_output.py -i input.txt -o output.txt -p config/params_en.txt
 ```
 
-With explicit labels:
-
-```csv
-sample;1;The cat sat on the mat.;0 1 2 3 4 5
-sample;2;Maria bought flowers for Sunday.;0 1 2 3 4
-```
-
-*   **Tag**: condition label; becomes column 1 of the PCIbex item.
-*   **ID**: item number. **Rows sharing an ID form one `Sentence_Set`.**
-*   **Sentence**: the target sentence. Tokenization is Unicode-aware, so punctuation
-    does not produce extra tokens.
-*   **Labels** (optional): one integer per token, space-separated. If omitted, token
-    indices are generated automatically.
-
-> [!IMPORTANT]
-> **Why labels matter for counterbalanced designs.** Within one item ID, a distractor
-> is chosen **once per label** and then reused across every condition row sharing that
-> label. This is what keeps a Latin-square design comparable: the four condition
-> variants of an item show the same distractor sequence, so distractor identity is not
-> confounded with condition. Give matching positions the same label across conditions.
-
----
-
-## 6. Output Formats
-*   **`delim`** (Default): Semicolon table for easy analysis in Excel/R.
-*   **`ibex`**: One PCIbex-ready item line per sentence for direct insertion into your experiment script.
-
----
-
-> [!NOTE]
-> For detailed technical specifications on how the verification pipeline works, or why German requires specific capitalization rules, consult the **[[Models Map]]**.
+`-i` is the input you generated from and `-o` the generated file; nothing is written.
+It rescores the distractors with the language model and reports length, frequency,
+surprisal, placeholder, German casing and exclude-list problems. `--strict` exits non-zero on any
+problem; `--min-delta` and `--min-abs` override the params values.

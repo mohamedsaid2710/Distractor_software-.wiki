@@ -1,50 +1,29 @@
-
-This repository supports direct generation of PCIbex-ready Maze items.
-
-## 1. Generate Ibex Items
+## Generate PCIbex items
 
 ```bash
-uv run python distract.py -i English_sample.txt -o output_ibex.txt -p params_en.txt -f ibex
+uv run python run_pipeline.py -i input.txt -o items.txt -p config/params_en.txt -f ibex
 ```
 
-Or convert an existing `delim` file with `ibexify.py`:
+Or convert an existing `delim` output:
 
 ```bash
-uv run python ibexify.py -i output_en.txt -o output_ibex.txt
+uv run python tools/ibexify.py -i output.txt -o items.txt
 ```
 
-Windows (PowerShell/CMD) — `uv` works the same way:
-
-```powershell
-uv run python ibexify.py -i output_en.txt -o output_ibex.txt
-```
-
-## 2. Output Shape
-
-Each output line has this shape:
+## Line format
 
 ```text
-[["tag", id], "Maze", {s:"<sentence>", a:"<distractor sequence>"}],
+[["tag", id], "Maze", {s:"<sentence>", a:"<distractors>"}],
 ```
 
-Field meanings:
+`tag` and `id` come from the first two input columns.
 
-- `tag`: condition label from input column 1.
-- `id`: item number from input column 2.
-- `s`: source sentence.
-- `a`: distractor sequence for Maze.
+## Use
 
-## 3. Use in an Ibex Script
+Paste the lines into the `items` array of your PCIbex script and keep the file UTF-8:
 
 ```javascript
 var items = [
-  // paste generated lines here
+  // generated lines
 ];
 ```
-
-## 4. Validation Checklist
-
-- Use `-f ibex` in `distract.py`.
-- Keep each generated line comma-terminated.
-- Paste lines inside the `items` array.
-- Keep file encoding as UTF-8.

@@ -1,171 +1,63 @@
-# Troubleshooting & Common Issues
+## Errors
 
-Technical solutions for common errors in the distractor generation pipeline.
+Errors are printed as one labelled line, e.g. `ERROR [params file]: ...`, and the run
+stops with an exit code:
 
----
+| Code | Label | Usual cause |
+|---|---|---|
+| 3 | params file | unknown key, wrong value type, removed key; the message names the line |
+| 4 | input file | file not found, or a malformed line |
+| 5 | items failed | some items could not be generated; their ids are listed, the rest was written |
+| 6 | missing package / model loading / POS lexicon / semantic filter / sentence tagger | run `uv sync`; download the models (see [[Usage]]); restore the lexicon from git |
+| 7 | output file | the output folder does not exist or is not writable |
 
-## 🛠️ General Issues
+**`ModuleNotFoundError`**: run `uv sync`. Python 3.12+ is required.
 
-## 1. Environment & Dependencies (uv)
+**No GPU**: with `device: "cuda"` and no GPU the run continues on CPU with a warning.
+On CPU use the profile commented at the end of each params file (smaller batch sizes).
 
-### "ModuleNotFoundError"
-If you see missing modules (e.g., `stanza`, `fasttext`), ensuring your environment is synced:
-```bash
-uv sync
-```
+**CUDA out of memory**: lower `model_batch_size` (e.g. `256`, then `64`) and
+`chunk_size` (`512`).
 
-### "Python Version Mismatch"
-This project requires **Python 3.12+**. Verify with:
-```bash
-uv run python --version
-```
+**`ERROR [semantic filter]`**: the fastText vectors could not be loaded. Download them
+with `tools/download_models.py`, or set `semantic_filter: False`.
 
----
+**`ERROR [POS lexicon]`**: a lexicon in `src/maze_automate/lexicons/` is missing or
+unreadable. Restore it with `git checkout`. In a terminal the run asks whether to tag
+candidates with a tagger instead; a non-interactive run needs `--allow-tagger-fallback`
+for that.
 
-## 2. Hardware & Memory Errors
+## Weak output
 
-### "Found no NVIDIA driver on your system"
-The params files ship with `device: "cuda"` because generation is far faster on a
-GPU. Since **v1.0.1** this no longer aborts the run on a CPU-only machine: the
-device is probed at load time, and an unavailable one logs
+Start with the report (`<output>.report.csv`, see [[Usage]]): it shows which criterion
+failed at each position.
 
-```
-WARNING  CUDA requested but unavailable on this machine; falling back to CPU.
-```
+**Many positions with a `relaxation`**: no candidate reached the threshold. In order:
+1. lower `min_pool_size` or raise `len_tolerance` to `1`;
+2. lower `min_abs`, or `min_abs_short` for short targets;
+3. lower `min_zipf` slightly.
 
-before continuing on CPU. If you are on an older version, set `device: "cpu"`
-manually or delete the `device` line to auto-detect.
+**`x-x-x` in the middle of a sentence** (`none-admissible`): no word survived the rules,
+usually a very long target (no word that long exists) or a strict `len_tolerance`.
+Replace that distractor by hand or loosen the setting.
 
-For CPU runs also lower the batch sizes — each params file carries a commented
-CPU profile (`model_batch_size: 32`, `nlp_batch_size: 200`, `chunk_size: 512`).
-The GPU-tuned values do run on CPU, but they are memory-hungry and slow.
+**Short function words are hard to match in frequency**: nothing else is as frequent as
+*the* or *der*. With `short_word_freq_match: False` (the default) those targets are
+matched in length only, above the frequency floor `short_word_band_floor`.
 
-### CUDA Out of Memory (OOM)
-If the run crashes with "CUDA error: out of memory":
-- **Reduce `model_batch_size`**: try `256`, then `64`. (The legacy key `batch_size`
-  is still accepted as a fallback, but `model_batch_size` is the current name.)
-- **Reduce `chunk_size`** (e.g. `512`) to shrink the filtering-loop batches.
-- **Clear VRAM**: close other GPU-intensive applications.
-- **Reduce `nlp_batch_size`**: batch POS tagging is RAM-hungry on limited machines.
+**A distractor you don't want** (offensive word, name, abbreviation, odd form): add it
+to `config/exclude_<lang>.txt`. That is the intended fix in every language.
 
----
+**Distractors too close in meaning**: set `semantic_filter: True`, or lower
+`semantic_threshold`.
 
-## 3. Output Logic Issues
+**Proper nouns appear**: set `exclude_propn_candidates: True`. German and Arabic
+demonyms (*dresdner*, عراقية) are adjectives in the lexicons; add them to the exclude
+list.
 
-### Read the quality report first
-Every run writes `<output>.report.csv` and prints a summary. Before changing any
-parameter, look at which criterion is actually failing — they pull against each
-other, so "fixing" the wrong one makes the output worse:
+**German casing looks wrong**: casing follows the lexicon's POS for the distractor.
+Keep `pos_match` at `1` or `2` so that untagged words are not used; exclude any word
+whose tag is wrong.
 
-```
-    all positions          n=47   length 44/47  frequency 29/47  surprisal 38/47  relaxed 9/47
-    content (Zipf<=6)      n=31   length 31/31  frequency 29/31  surprisal 25/31  relaxed 7/31
-    function (Zipf>6)      n=16   length 13/16  frequency  1/16  surprisal 16/16  relaxed 0/16
-```
-
-The two groups characteristically fail in opposite directions. Content words are
-frequency-matched but can miss the surprisal floor. High-frequency function words
-clear the floor easily and **cannot** be frequency-matched: there are very few
-two- and three-letter words at Zipf 7, and they are all other function words.
-That is a property of the language, not a misconfiguration.
-
-The `relaxation` column names which constraint was loosened for each position, so a
-borderline item can be found and replaced rather than silently shipped.
-
-### Too many positions "relaxed"
-Selection relaxes in named steps only when nothing admissible is left. In order of
-preference:
-
-1. **Lower `min_pool_size`** — the difficulty dial. Retrieval stops relaxing once
-   the pool reaches this size, so a smaller value keeps the frequency band tight
-   and a larger one buys higher-surprisal candidates. Each params file carries the
-   measured curve.
-2. Raise `len_tolerance` to `1`.
-3. Lower `min_abs`, or `min_abs_short` for short targets specifically.
-4. Lower `min_zipf` slightly.
-
-If the target is very long (>14 characters) the dictionary may simply hold no
-length match; English and Arabic clamp targets at 15 characters, German does not.
-
-### "no candidate met the surprisal threshold"
-- **Status**: non-fatal. The distractor came from the fallback cascade. The message
-  names the item and label, and the report's `used_fallback` and `relaxation`
-  columns mark the position.
-- **Fix**: as above. `min_abs_short` exists because a flat absolute floor is
-  unreachable for function words — English `min_abs: 25` asks for p ≤ 3e-8.
-
-### "no admissible candidate at any relaxation"
-- **Status**: this one needs attention. The position emitted the `x-x-x` placeholder
-  because no real word survived even the loosest admissibility, and it is flagged
-  `is_placeholder` in the report. Earlier versions emitted the literal string
-  `"wort"`/`"word"` here, which reads as a genuine distractor and corrupted the item
-  silently.
-- **Fix**: usually an over-tight `len_tolerance` combined with a rare target length,
-  or an exclude list that removed the whole pool.
-
-### Missing or stale POS lexicon
-POS tags come from `models/*_code/*_pos_lexicon.json`, built by `build_lexicon.py`.
-Generation never writes them.
-
-```bash
-uv run python build_lexicon.py --lang de     # --dry-run to see what would change
-```
-
-If no artifact is present the loader falls back to the legacy `*_pos_cache.json` and
-says so on stdout. That fallback keeps a machine with no taggers working, but the
-legacy files were written append-only and cannot self-correct — rebuild when you
-can. Deleting an artifact reverts to the legacy file.
-
----
-
-## 4. Linguistic Quality
-
-### Demonyms and geopolitical terms in the output
-
-`italian`, `soviet`, `libyan`, `dresdner`, `عراقية` — these are adjectives, not proper
-nouns, so no POS filter removes them, and they make poor Maze distractors for the same
-reason a proper noun does.
-
-For **English**, `build_lexicon.py --lang en` marks anything spaCy's NER labels `NORP`
-(nationalities, religious and political groups) as PROPN, so `exclude_propn_candidates`
-removes it. On the shipped sample that took such terms from 7 of 47 positions to 0, and
-a probe of 14 demonyms against 9 ordinary words found 12 with no false positives.
-
-**German and Arabic have no equivalent check** — `dresdner` and `erfurter` still appear.
-`exclude_de.txt` / `exclude_ar.txt` are the mechanism there.
-
-NER does not catch everything even in English (`isis` is tagged a common noun). Add
-individual words to `exclude_{en,de,ar}.txt`; that is the intended fix, in every
-language.
-
-### Noun Casing Failures (German)
-If nouns are lowercase or non-nouns are capitalized:
-- **Use `match_casing_only: True`** (the default in `params_de.txt`). It mirrors the
-  target's capitalisation, which is grammatical because the candidate pool is already
-  split NOUN / !NOUN for the slot — and unlike the POS route it **cannot fail open on
-  a lexicon miss**. Failing open is what produced lowercased nouns: an unknown word
-  defaults to "not a noun", i.e. lowercase, even in a noun slot.
-- **Stale lexicon tags**: with `match_casing_only: False` the casing logic trusts the
-  POS lexicon, so a noun stored as VERB/ADJ is lowercased. Rebuild with
-  `uv run python build_lexicon.py --lang de`. The build writes a new artifact and
-  leaves the legacy cache untouched, so it is reversible by deleting one file.
-- **Note on the target**: mirroring reproduces the *input's* casing. If a stimulus
-  file writes a German noun in lowercase, its distractor will be lowercase too. That
-  is deliberate — a casing mismatch between the two Maze alternatives is a visual
-  giveaway — but it means input casing errors propagate.
-- **Language not set**: ensure `language: "de"` is set in the params file.
-- **Manual Overrides**: If a word categorization is persistently incorrect, add it to the manual-overrides file to bypass neural tagging. **This file is not shipped — create it yourself** at the path given by `pos_overrides` (default: `pos_overrides.txt` in the repo root), one `word POS` pair per line:
-  ```txt
-  # word  UPOS
-  beheben VERB
-  Liebe   NOUN
-  ```
-  A missing file is not an error; it is simply skipped.
-
-### Nouns Over-Represented as Distractors (German)
-- Usually the same stale-lexicon problem in the opposite direction: real verbs and adjectives stored as `X` are rejected as candidates, starving the non-noun pool. Rebuild with `uv run python build_lexicon.py --lang de`. This was a real defect until 2026-08-20: capitalising a German verb before tagging (necessary to detect proper nouns) makes HanTa return `NNI`, a nominalised infinitive, which was not in the STTS map and so became `X` — 3,064 words of the German lexicon, now 180.
-- `PROPN`/`X` cache entries are automatically excluded from the emergency fallback pools, so junk fragments and proper names cannot fill the gap.
-
-### Semantic Overlap (Synonyms)
-- **Fix**: Enable `semantic_filter: True` (requires fastText).
-- **Threshold**: Lower the `semantic_threshold` (e.g., `0.30`) to be more aggressive in rejecting synonyms.
+**Output differs between runs**: keep `seed` set. Different library versions can also
+change surprisal values; `uv sync` installs the versions pinned in `uv.lock`.

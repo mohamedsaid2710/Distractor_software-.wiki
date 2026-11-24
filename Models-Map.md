@@ -1,155 +1,73 @@
-# Pipeline Architecture: Technical Overview
+## Language models (surprisal)
 
-When generating Maze distractors, the system utilizes a **Dual-Stage Verification Architecture**. This approach combines deterministic grammatical validation (Logic) with probabilistic surprisal scoring (Context) to ensure both linguistic accuracy and psycholinguistic validity.
+| Language | Model |
+|---|---|
+| English | `openai-community/gpt2-medium` |
+| German | `benjamin/gerpt2` |
+| Arabic | `aubmindlab/aragpt2-medium` |
 
----
+A word's surprisal is summed over all its subword tokens, given the preceding words of
+the sentence. Target and candidates are scored the same way, without punctuation.
+Change the model with `hf_model_name`; it must be a causal (GPT-style) model.
 
-## 🗺️ High-Level Architecture
-The following diagram illustrates how the models interact as a unified pipeline:
+## Part of speech
 
-```mermaid
-flowchart TD
-    subgraph Inputs ["1. Input & Loading"]
-        direction LR
-        InText["Target Word"]
-        LangHub{"Language Selection"}
-        Params["Parameters: min_delta, min_abs, match_noun_pos"]
-        
-        InText --> LangHub
-        LangHub --> Params
-    end
+**Input sentences** are tagged in context: spaCy (`en_core_web_lg`) for English,
+Stanza for German and Arabic.
 
-    subgraph Selection ["2. Tiered Retrieval Strategy"]
-        direction TB
-        T1["Tier 1: Zipf & Length Match"]
-        T2["Tier 2: Frequency Neighborhood Search"]
-        T3["Tier 3: Emergency Fallback to Cache Pools"]
-        
-        Params --> T1
-        T1 -- "Pool < Threshold" --> T2
-        T2 -- "Still Under-filled?" --> T3
-    end
+**Candidates** get their POS from a lexicon shipped with the code
+(`src/maze_automate/lexicons/<lang>.json`). It is built from published norms and records
+each word's main part of speech and the share of its uses that reading accounts for:
 
-    subgraph Verification ["3. Linguistic Quality Gates"]
-        direction TB
-        Cache{"Linguistic Cache Check"}
-        
-        subgraph NLP_Gates ["Neural & Morphological Verification"]
-            direction LR
-            DE_Gate["HanTa + Stanza\n(German)"]
-            EN_Gate["SpaCy\n(English)"]
-            AR_Gate["Farasa + Stanza\n(Arabic)"]
-        end
+| Language | Source | Terms of the lexicon file |
+|---|---|---|
+| English | SUBTLEX-US with PoS (Brysbaert et al., 2012) | no licence stated by the authors; non-commercial research use |
+| German | dlexDB (Heister et al., 2011) | CC BY-SA 4.0 |
+| Arabic | CAMeL Tools, calima-msa-r13 (Obeid et al., 2020) | GPL-2.0 |
 
-        Filters["PROPN Filter\nNoise Rejection\nGerman Noun Guard"]
-        
-        T1 & T2 & T3 --> Cache
-        Cache -- "Found" --> Filters
-        Cache -- "Not Found (DE)" --> DE_Gate
-        Cache -- "Not Found (EN)" --> EN_Gate
-        Cache -- "Not Found (AR)" --> AR_Gate
-        
-        DE_Gate & EN_Gate & AR_Gate --> Filters
-        DE_Gate & EN_Gate -.-> |"Verified New Tags"| Cache
-    end
+Taggers are not used for candidates: on a single word without context they guess
+(e.g. German *gut* as a noun). Words missing from the lexicon are not used when
+`pos_match` ≥ 1. If a lexicon file is missing, the run asks before falling back to a
+tagger (HanTa for German, spaCy for English); Arabic has no fallback.
 
-    subgraph Context ["4. Scorer"]
-        direction TB
-        GPT2["GPT-2 Contextual Surprisal Scorer\nBatch GPU processing"]
-        Rank["Rank by Implausibility\nMode A vs Mode B"]
-        
-        Filters --> GPT2 --> Rank
-    end
+The lexicon files are not covered by the code's MIT licence; see
+`src/maze_automate/lexicons/LICENSE.md`. Each lexicon's `_meta` block records its source and build date. Rebuilding a lexicon
+changes which candidates qualify, so note the lexicon version with your stimuli.
+Rebuilding is only needed after changing the build; see `tools/build_lexicon.py` for
+how to get the raw norms.
 
-    subgraph Finalize ["5. Post-Processing & Output"]
-        direction TB
-        Sem["fastText Semantic Dissimilarity Engine"]
-        Normalize["Casing Normalization\nGerman Orthography Rules"]
-        Export["Export: PCIbex or CSV"]
-        
-        Rank --> Sem --> Normalize --> Export
-    end
-```
+## Language-specific rules
 
----
+Every language follows the same selection rules; these differences come from the
+languages themselves.
 
-## 🧬 Primary Scorer: Contextual Surprisal Layer
-**Technology:** Autoregressive Transformers (GPT-2 variants)
-*   **English:** `openai-community/gpt2-medium`
-*   **German:** `benjamin/gerpt2`
-*   **Arabic:** `aubmindlab/aragpt2-medium`
+**English**
+- Demonyms and group names (*italian*, *soviet*) are marked as proper nouns, so
+  `exclude_propn_candidates` removes them.
+- Candidates are lowercase words (`lowercase_only`); known acronyms (*NASA*, *FBI*)
+  count as proper nouns.
 
-**Function:** The primary contextual evaluator. It processes the preceding sentential context to calculate **Surprisal Scores**.
-> [!TIP]
-> **Surprisal** measures how "surprising" a word is to the AI. A high surprisal distractor (e.g., *"The cat ate the... bicycle"*) makes for a strong maze choice because it is grammatically valid but contextually ridiculous.
+**German**
+- Casing follows the distractor's own POS: nouns are capitalised, everything else is
+  lowercase.
+- wordfreq writes *ß* as *ss*; the lexicon restores the *ß* spelling (*weiß*, *Straße*)
+  where the current spelling rules require it.
 
----
+**Arabic**
+- Words with an attached و, ف, ب, ك or ل (والكتاب, بالبيت) are never distractors;
+  stems that merely begin with those letters (وزير) are kept.
+- Common misspellings in wordfreq (wrong hamza, ه for ة, ي for ى) are excluded when
+  the correct spelling is much more frequent.
+- Diacritics (tashkeel) and tatweel are ignored when measuring, comparing and scoring a
+  word; the sentence participants see keeps them.
+- CAMeL follows the Arabic Treebank, where adverbial nouns such as بعد and قبل are
+  nouns, while Stanza tags the input in UD style (بعد = ADP). Such words can fall on
+  different sides of the noun/non-noun line.
+- `exclude_propn_candidates` is `False` in `params_ar.txt`; set it to `True` to remove
+  proper nouns.
 
-## 🛡️ Grammatical Validation Layer
-A distractor must fit visually as a standalone token. Because GPT-2 only cares about sequence probabilities, we use native NLP libraries to strictly enforce rules.
+## Semantic filter (optional)
 
-### 🇩🇪 German: Neural POS Validation
-**Technology:** `german_pos_lexicon.json` + HanoverTagger (HanTa) + Stanza Context Tagger
-*   **Layer 1 (Linguistic Database):** Checks ~35k verified tokens in $O(1)$ time (the cache grows append-only with every run).
-*   **Layer 2 (Hybrid Verification Pipeline):** At load time, Input sentences are analyzed by Stanza. If a new word is found, the context-based POS tag from Stanza is cross-verified against HanTa's strict morphological dictionary. If both AI layers agree unconditionally, the word is permanently added to the cache. Distractor generation strictly relies on HanTa.
-*   **Pool hygiene:** entries tagged `PROPN` (proper-noun giveaways) or `X` (junk/unknown) are kept in the cache as rejection markers but are excluded from the emergency fallback pools — they can never be served as distractors.
-*   **Rebuild, don't audit:** `uv run python build_lexicon.py --lang de` regenerates the whole lexicon from the current tagger. The old in-place audit script existed because the cache was append-only and could not correct itself; a rebuild makes that unnecessary. The build writes a NEW artifact (`german_pos_lexicon.json`) and leaves the legacy cache untouched, so it is reversible by deleting one file, and `--dry-run` reports what would change without writing.
-
-    The German build takes a second opinion from Stanza on proper nouns, because neither tagger is sufficient alone: over the 34,592-word lexicon the two agree on 3,802, HanTa alone finds 535 more (alonso, daphne, kev, sobotka), Stanza alone finds 1,514 more (itzehoe, pofalla, mclaren, grote, pabst). A proper noun in the output is a giveaway — the participant can pick the real word without reading it — so the build takes the union, at a cost of ~535 words HanTa mislabels (hefe, volt, futsal), 1.5% of the lexicon.
-
-    Arabic gets no second opinion: Farasa's tagset has no PROPN at all (محمد and مصر both come back NOUN) and Stanza returns `X` for names *and* for ordinary common nouns like بيت when given a bare word with no context. **Arabic proper-noun leakage is therefore unmeasured, not zero** — it needs a gazetteer, not a tagger.
-
-> [!IMPORTANT]
-> The audit changes distractor selection. German output generated before and after
-> a cache audit is not comparable — record which release produced your stimuli.
-
-### 🇸🇦 Arabic: Morphological Segmentation
-**Technology:** QCRI's `farasapy` (candidate tagging) + Stanza (input-sentence context)
-*   **Function:** Identifies functional clitics (e.g., `و+`, `ف+`, `ب+`) so the distractor base reflects the target's morphological structure.
-*   **Division of labour:** Stanza tags the *input sentences* in context, exactly as it does for German; Farasa tags the *candidate pool* in isolation. Farasa tags are mapped to Universal POS, and anything unmappable becomes `X` and is rejected.
-
----
-
-## ⚙️ The Execution Lifecycle
-How a single target word results in the final psychological distractor:
-
-```mermaid
-sequenceDiagram
-    participant User as Target Word
-    participant Lib as Retrieval (Zipf/Length)
-    participant Guard as Validation (Grammar)
-    participant Scout as Semantic Analysis
-    participant Scorer as Surprisal Scorer
-
-    User->>Lib: Find 500 neighbors
-    Lib-->>Guard: Raw List
-    Guard->>Guard: Enforce Casing & POS
-    Guard-->>Scout: Vetted List
-    Scout->>Scout: Prune Synonyms
-    Scout-->>Scorer: Final Candidates
-    Scorer->>Scorer: Rank by Surprisal
-    Scorer-->>User: Pick the "Best" Distractor
-```
-
----
-
-## ⚠️ Key Software Restrictions
-> [!WARNING]
-> **Append-Only Caching**: The German linguistic database (`german_pos_lexicon.json`) operates strictly on an append-only basis during runtime to maximize performance and avoid writing unstable neural hallucination over verified offline data.
-
-> [!CAUTION]
-> **Database Maintenance**: The scheduled audit *retags* every entry rather than deleting any. Words HanTa cannot resolve are written back as `X`, which acts as a permanent rejection marker: `X` and `PROPN` entries stay in the cache but are never served as distractors. This is why the cache size stays roughly constant across audits even when thousands of tags change.
-
----
-
-## 3. English & Arabic Pipeline Details
-
-While German is orthographically demanding, the English and Arabic pipelines include their own distinct quality gates.
-
-### English (SpaCy + GPT2-Medium)
-- **Pre-loaded POS Cache**: The software ships with `english_pos_cache.json` which pre-tags thousands of common English words to ensure `match_noun_pos: True` works at high speed.
-- **Acronym Whitelist**: Prevents over-casing common technical terms (AI, GPS, CPU) while maintaining lowercase for standard distractors.
-
-### Arabic (Farasa + AraGPT2-Medium)
-- **Clitic Stripping**: Arabic is an agglutinative language. The software uses **Farasa** to identify and strip clitic prefixes (`and`, `then`, `with`) from potential candidates. This ensures that distractors are clean stems, preventing obvious morphological cues for participants.
-- **Diacritic Normalization**: All surprisal scores are calculated on diacritic-stripped (plain) forms to ensure 100% dictionary match rates.
+With `semantic_filter: True`, fastText vectors (`cc.<lang>.300.bin`, ~7 GB per
+language, in `~/.fasttext/`) reject candidates whose cosine similarity to the target
+reaches `semantic_threshold`.
